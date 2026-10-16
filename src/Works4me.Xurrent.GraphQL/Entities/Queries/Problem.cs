@@ -80,6 +80,19 @@ namespace Works4me.Xurrent.GraphQL
         public ReadOnlyDataCollection<Attachment>? CustomFieldsAttachments { get => CustomFieldsAttachmentsCollection?.Data is null ? null : new ReadOnlyDataCollection<Attachment>(CustomFieldsAttachmentsCollection.Data); }
 
         /// <summary>
+        /// Used to describe the solution of the problem in wording that the requesters of its linked requests can read. When it holds text, it is sent to those requesters instead of the resolution when the linked requests are completed with the problem.
+        /// </summary>
+        [XurrentField("customerResolution")]
+        public string? CustomerResolution { get; internal set; }
+
+        [XurrentField("customerResolutionAttachments")]
+        internal PagedResponse<Attachment>? CustomerResolutionAttachmentsCollection { get; set; }
+        /// <summary>
+        /// Inline images linked to the Customer resolution field.
+        /// </summary>
+        public ReadOnlyDataCollection<Attachment>? CustomerResolutionAttachments { get => CustomerResolutionAttachmentsCollection?.Data is null ? null : new ReadOnlyDataCollection<Attachment>(CustomerResolutionAttachmentsCollection.Data); }
+
+        /// <summary>
         /// Unique identifier of the record.
         /// </summary>
         [XurrentField("id", IsDefaultQueryProperty = true)]
@@ -172,6 +185,19 @@ namespace Works4me.Xurrent.GraphQL
         public ReadOnlyDataCollection<Request>? Requests { get => RequestsCollection?.Data is null ? null : new ReadOnlyDataCollection<Request>(RequestsCollection.Data); }
 
         /// <summary>
+        /// Used to describe how the problem was solved. Required when the status is set to "Solved" in an account that requires a resolution to solve a problem.
+        /// </summary>
+        [XurrentField("resolution")]
+        public string? Resolution { get; internal set; }
+
+        [XurrentField("resolutionAttachments")]
+        internal PagedResponse<Attachment>? ResolutionAttachmentsCollection { get; set; }
+        /// <summary>
+        /// Inline images linked to the Resolution field.
+        /// </summary>
+        public ReadOnlyDataCollection<Attachment>? ResolutionAttachments { get => ResolutionAttachmentsCollection?.Data is null ? null : new ReadOnlyDataCollection<Attachment>(ResolutionAttachmentsCollection.Data); }
+
+        /// <summary>
         /// The number of minutes it took to complete this problem, which is calculated as the difference between the <c>createdAt</c> and <c>solvedAt</c> values.
         /// </summary>
         [XurrentField("resolutionDuration")]
@@ -245,6 +271,13 @@ namespace Works4me.Xurrent.GraphQL
         /// Tags applied to the problem.
         /// </summary>
         public ReadOnlyDataCollection<Tag>? Tags { get => TagsCollection?.Data is null ? null : new ReadOnlyDataCollection<Tag>(TagsCollection.Data); }
+
+        [XurrentField("tasks")]
+        internal PagedResponse<ProblemTask>? TasksCollection { get; set; }
+        /// <summary>
+        /// Tasks of this problem, in the order in which the problem manager placed them.
+        /// </summary>
+        public ReadOnlyDataCollection<ProblemTask>? Tasks { get => TasksCollection?.Data is null ? null : new ReadOnlyDataCollection<ProblemTask>(TasksCollection.Data); }
 
         /// <summary>
         /// The team to which the problem is to be assigned. After a service has been selected in the Service field, the support team of the service is automatically selected in this field.
@@ -322,11 +355,14 @@ namespace Works4me.Xurrent.GraphQL
             {
                 ConfigurationItemsCollection?.Data?.AddRange(problem.ConfigurationItems);
                 CustomFieldsAttachmentsCollection?.Data?.AddRange(problem.CustomFieldsAttachments);
+                CustomerResolutionAttachmentsCollection?.Data?.AddRange(problem.CustomerResolutionAttachments);
                 NotesCollection?.Data?.AddRange(problem.Notes);
                 RequestsCollection?.Data?.AddRange(problem.Requests);
+                ResolutionAttachmentsCollection?.Data?.AddRange(problem.ResolutionAttachments);
                 ServiceInstancesCollection?.Data?.AddRange(problem.ServiceInstances);
                 SprintBacklogItemsCollection?.Data?.AddRange(problem.SprintBacklogItems);
                 TagsCollection?.Data?.AddRange(problem.Tags);
+                TasksCollection?.Data?.AddRange(problem.Tasks);
                 TimeEntriesCollection?.Data?.AddRange(problem.TimeEntries);
                 WorkaroundAttachmentsCollection?.Data?.AddRange(problem.WorkaroundAttachments);
             }
@@ -347,12 +383,20 @@ namespace Works4me.Xurrent.GraphQL
                 foreach (ExecutionPageInfo pageInfo in CustomFieldsAttachmentsCollection.GetPageInfo("customFieldsAttachments", depth))
                     yield return pageInfo;
 
+            if (CustomerResolutionAttachmentsCollection is not null)
+                foreach (ExecutionPageInfo pageInfo in CustomerResolutionAttachmentsCollection.GetPageInfo("customerResolutionAttachments", depth))
+                    yield return pageInfo;
+
             if (NotesCollection is not null)
                 foreach (ExecutionPageInfo pageInfo in NotesCollection.GetPageInfo("notes", depth))
                     yield return pageInfo;
 
             if (RequestsCollection is not null)
                 foreach (ExecutionPageInfo pageInfo in RequestsCollection.GetPageInfo("requests", depth))
+                    yield return pageInfo;
+
+            if (ResolutionAttachmentsCollection is not null)
+                foreach (ExecutionPageInfo pageInfo in ResolutionAttachmentsCollection.GetPageInfo("resolutionAttachments", depth))
                     yield return pageInfo;
 
             if (ServiceInstancesCollection is not null)
@@ -365,6 +409,10 @@ namespace Works4me.Xurrent.GraphQL
 
             if (TagsCollection is not null)
                 foreach (ExecutionPageInfo pageInfo in TagsCollection.GetPageInfo("tags", depth))
+                    yield return pageInfo;
+
+            if (TasksCollection is not null)
+                foreach (ExecutionPageInfo pageInfo in TasksCollection.GetPageInfo("tasks", depth))
                     yield return pageInfo;
 
             if (TimeEntriesCollection is not null)

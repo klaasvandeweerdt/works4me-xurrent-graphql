@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Numerics;
 using Works4me.Xurrent.GraphQL.Attributes;
 using Works4me.Xurrent.GraphQL.Builders;
 
@@ -214,6 +215,12 @@ namespace Works4me.Xurrent.GraphQL
         /// </summary>
         [XurrentField("ramAmount")]
         public decimal? RamAmount { get; internal set; }
+
+        /// <summary>
+        /// The amount of RAM (in bytes) of this configuration item.
+        /// </summary>
+        [XurrentField("ramBytes")]
+        public BigInteger? RamBytes { get; internal set; }
 
         /// <summary>
         /// Recurrence for maintenance of the configuration item.

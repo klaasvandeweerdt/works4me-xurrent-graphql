@@ -313,6 +313,12 @@ namespace Works4me.Xurrent.GraphQL
         public DateTime? RequesterResolutionTargetAt { get; internal set; }
 
         /// <summary>
+        /// Plain text that describes how the request was resolved, held per account. Written when the solution of its linked problem completes the request, and editable once the request is completed or holds a resolution.
+        /// </summary>
+        [XurrentField("resolution")]
+        public string? Resolution { get; internal set; }
+
+        /// <summary>
         /// The number of minutes it took to complete this request, which is calculated as the difference between the <c>createdAt</c> and <c>completedAt</c> values.
         /// </summary>
         [XurrentField("resolutionDuration")]
@@ -429,6 +435,13 @@ namespace Works4me.Xurrent.GraphQL
         [XurrentField("team")]
         public Team? Team { get; internal set; }
 
+        [XurrentField("teamInvolvements")]
+        internal PagedResponse<TeamInvolvement>? TeamInvolvementsCollection { get; set; }
+        /// <summary>
+        /// The teams that held the request, one entry per period a team held it, from the first to the most recent. Only entries filed under the account that has been specified in the <c>x-xurrent-account</c> header of the API call are returned.
+        /// </summary>
+        public ReadOnlyDataCollection<TeamInvolvement>? TeamInvolvements { get => TeamInvolvementsCollection?.Data is null ? null : new ReadOnlyDataCollection<TeamInvolvement>(TeamInvolvementsCollection.Data); }
+
         /// <summary>
         /// The link to the request template that was last applied to the request.
         /// </summary>
@@ -500,6 +513,7 @@ namespace Works4me.Xurrent.GraphQL
                 NotesCollection?.Data?.AddRange(request.Notes);
                 SprintBacklogItemsCollection?.Data?.AddRange(request.SprintBacklogItems);
                 TagsCollection?.Data?.AddRange(request.Tags);
+                TeamInvolvementsCollection?.Data?.AddRange(request.TeamInvolvements);
                 TimeEntriesCollection?.Data?.AddRange(request.TimeEntries);
                 WatchesCollection?.Data?.AddRange(request.Watches);
             }
@@ -546,6 +560,10 @@ namespace Works4me.Xurrent.GraphQL
 
             if (TagsCollection is not null)
                 foreach (ExecutionPageInfo pageInfo in TagsCollection.GetPageInfo("tags", depth))
+                    yield return pageInfo;
+
+            if (TeamInvolvementsCollection is not null)
+                foreach (ExecutionPageInfo pageInfo in TeamInvolvementsCollection.GetPageInfo("teamInvolvements", depth))
                     yield return pageInfo;
 
             if (TimeEntriesCollection is not null)

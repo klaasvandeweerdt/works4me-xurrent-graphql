@@ -56,6 +56,12 @@ namespace Works4me.Xurrent.GraphQL
         Id,
 
         /// <summary>
+        /// The ignore new custom fields field.
+        /// </summary>
+        [XurrentEnum("ignoreNewCustomFields")]
+        IgnoreNewCustomFields,
+
+        /// <summary>
         /// The model field.
         /// </summary>
         [XurrentEnum("model")]

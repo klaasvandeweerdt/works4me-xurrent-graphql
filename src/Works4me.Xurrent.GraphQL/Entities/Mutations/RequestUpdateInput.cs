@@ -49,6 +49,7 @@ namespace Works4me.Xurrent.GraphQL.Mutations
         private bool? _providerNotAccountable;
         private string? _requestedById;
         private string? _requestedForId;
+        private string? _resolution;
         private bool? _reviewed;
         private string? _serviceInstanceId;
         private RequestStatus? _status;
@@ -444,6 +445,16 @@ namespace Works4me.Xurrent.GraphQL.Mutations
         {
             get => _requestedForId;
             set => _requestedForId = Set("requestedForId", value);
+        }
+
+        /// <summary>
+        /// Plain text that describes how the request was resolved, held per account. It can be written once the request is completed, or when it already holds a resolution. Clearing it lets the cascade of a linked problem complete the request again.
+        /// </summary>
+        [XurrentField("resolution")]
+        public string? Resolution
+        {
+            get => _resolution;
+            set => _resolution = Set("resolution", value);
         }
 
         /// <summary>

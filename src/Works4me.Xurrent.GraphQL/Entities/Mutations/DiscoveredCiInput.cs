@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.ObjectModel;
+using System.Numerics;
 using Works4me.Xurrent.GraphQL.Attributes;
 
 namespace Works4me.Xurrent.GraphQL.Mutations
@@ -42,6 +43,7 @@ namespace Works4me.Xurrent.GraphQL.Mutations
         private DateTime? _warrantyExpiryDate;
 #endif
         private decimal? _ramAmount;
+        private BigInteger? _ramBytes;
         private string? _remarks;
         private string? _operatingSystemId;
         private decimal? _purchaseValue;
@@ -268,6 +270,16 @@ namespace Works4me.Xurrent.GraphQL.Mutations
         {
             get => _ramAmount;
             set => _ramAmount = Set("ramAmount", value);
+        }
+
+        /// <summary>
+        /// The amount of RAM (in bytes) of this configuration item.
+        /// </summary>
+        [XurrentField("ramBytes")]
+        public BigInteger? RamBytes
+        {
+            get => _ramBytes;
+            set => _ramBytes = Set("ramBytes", value);
         }
 
         /// <summary>

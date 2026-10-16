@@ -1,4 +1,5 @@
-﻿using Works4me.Xurrent.GraphQL.Attributes;
+﻿using System;
+using Works4me.Xurrent.GraphQL.Attributes;
 
 namespace Works4me.Xurrent.GraphQL
 {
@@ -149,7 +150,14 @@ namespace Works4me.Xurrent.GraphQL
         /// The ram amount field.
         /// </summary>
         [XurrentEnum("ramAmount")]
+        [Obsolete("Use `ramBytes` instead.")]
         RamAmount,
+
+        /// <summary>
+        /// The ram bytes field.
+        /// </summary>
+        [XurrentEnum("ramBytes")]
+        RamBytes,
 
         /// <summary>
         /// The recurrence field.

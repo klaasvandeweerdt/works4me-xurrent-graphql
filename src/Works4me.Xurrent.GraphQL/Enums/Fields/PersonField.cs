@@ -68,6 +68,12 @@ namespace Works4me.Xurrent.GraphQL
         EmployeeID,
 
         /// <summary>
+        /// The exclude group mention notifications field.
+        /// </summary>
+        [XurrentEnum("excludeGroupMentionNotifications")]
+        ExcludeGroupMentionNotifications,
+
+        /// <summary>
         /// The exclude team notifications field.
         /// </summary>
         [XurrentEnum("excludeTeamNotifications")]

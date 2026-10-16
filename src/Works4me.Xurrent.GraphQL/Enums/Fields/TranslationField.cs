@@ -1,5 +1,4 @@
-﻿using System;
-using Works4me.Xurrent.GraphQL.Attributes;
+﻿using Works4me.Xurrent.GraphQL.Attributes;
 
 namespace Works4me.Xurrent.GraphQL
 {
@@ -43,13 +42,6 @@ namespace Works4me.Xurrent.GraphQL
         /// </summary>
         [XurrentEnum("language")]
         Language,
-
-        /// <summary>
-        /// The machine translated field.
-        /// </summary>
-        [XurrentEnum("machineTranslated")]
-        [Obsolete("Automatic translations are no longer Translations, so this is always false.")]
-        MachineTranslated,
 
         /// <summary>
         /// The owner field.

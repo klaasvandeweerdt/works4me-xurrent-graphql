@@ -26,6 +26,12 @@ namespace Works4me.Xurrent.GraphQL
         public AgileBoard? AgileBoard { get; internal set; }
 
         /// <summary>
+        /// Whether the team can be @-mentioned in a note.
+        /// </summary>
+        [XurrentField("allowMentions")]
+        public bool? AllowMentions { get; internal set; }
+
+        /// <summary>
         /// Whether requests are auto-assigned to a team member.
         /// </summary>
         [XurrentField("autoAssign")]

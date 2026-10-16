@@ -32,6 +32,12 @@ namespace Works4me.Xurrent.GraphQL
         CreatedAt,
 
         /// <summary>
+        /// The default support domain field.
+        /// </summary>
+        [XurrentEnum("defaultSupportDomain")]
+        DefaultSupportDomain,
+
+        /// <summary>
         /// The fallback request template field.
         /// </summary>
         [XurrentEnum("fallbackRequestTemplate")]

@@ -254,6 +254,12 @@ namespace Works4me.Xurrent.GraphQL
         RequesterResolutionTargetAt,
 
         /// <summary>
+        /// The resolution field.
+        /// </summary>
+        [XurrentEnum("resolution")]
+        Resolution,
+
+        /// <summary>
         /// The resolution duration field.
         /// </summary>
         [XurrentEnum("resolutionDuration")]

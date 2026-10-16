@@ -113,6 +113,12 @@ namespace Works4me.Xurrent.GraphQL
         public string? EmployeeID { get; internal set; }
 
         /// <summary>
+        /// Whether notifications about a mention of one of the person's teams should be excluded from all notifications.
+        /// </summary>
+        [XurrentField("excludeGroupMentionNotifications")]
+        public bool? ExcludeGroupMentionNotifications { get; internal set; }
+
+        /// <summary>
         /// Whether team notifications should be excluded from all notifications.
         /// </summary>
         [XurrentField("excludeTeamNotifications")]

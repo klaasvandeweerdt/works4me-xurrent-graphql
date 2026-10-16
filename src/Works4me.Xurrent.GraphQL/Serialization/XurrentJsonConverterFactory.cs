@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -52,6 +53,9 @@ namespace Works4me.Xurrent.GraphQL.Serialization
         /// <returns><c>true</c> if a converter can be created for <paramref name="typeToConvert"/>; otherwise, <c>false</c>.</returns>
         public override bool CanConvert(Type typeToConvert)
         {
+            if (typeToConvert == typeof(BigInteger) || typeToConvert == typeof(BigInteger?))
+                return true;
+
             if (typeToConvert == typeof(DateTime) || typeToConvert == typeof(DateTime?))
                 return true;
 
@@ -92,6 +96,12 @@ namespace Works4me.Xurrent.GraphQL.Serialization
         /// <exception cref="InvalidOperationException">Thrown if the factory cannot create a converter for the given type.</exception>
         public override JsonConverter CreateConverter(Type typeToConvert, JsonSerializerOptions options)
         {
+            if (typeToConvert == typeof(BigInteger))
+                return new BigIntConverter();
+
+            if (typeToConvert == typeof(BigInteger?))
+                return new BigIntNullableConverter();
+
             if (typeToConvert == typeof(DateTime))
                 return new ISO8601TimestampConverter();
 

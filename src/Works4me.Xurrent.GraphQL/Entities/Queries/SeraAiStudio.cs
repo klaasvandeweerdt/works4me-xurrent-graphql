@@ -38,6 +38,12 @@ namespace Works4me.Xurrent.GraphQL
         public DateTime? CreatedAt { get; internal set; }
 
         /// <summary>
+        /// Support domain account of this directory in which the virtual agent files a request when it cannot tell which of the requester's support domains should handle it. When empty, the requester chooses.
+        /// </summary>
+        [XurrentField("defaultSupportDomain")]
+        public Account? DefaultSupportDomain { get; internal set; }
+
+        /// <summary>
         /// Request template the virtual agent falls back to when it cannot match a request to a template. When empty, a standard request is created instead.
         /// </summary>
         [XurrentField("fallbackRequestTemplate")]

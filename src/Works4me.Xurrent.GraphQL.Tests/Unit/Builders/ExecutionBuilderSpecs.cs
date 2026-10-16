@@ -1,5 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using Works4me.Xurrent.GraphQL.Builders;
 using Works4me.Xurrent.GraphQL.Mutations;
 using Xunit;

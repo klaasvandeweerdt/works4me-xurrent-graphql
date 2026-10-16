@@ -29,6 +29,19 @@ namespace Works4me.Xurrent.GraphQL
         }
 
         /// <summary>
+        /// Support domain account of this directory in which the virtual agent files a request when it cannot tell which of the requester's support domains should handle it. When empty, the requester chooses.
+        /// </summary>
+        /// <param name="query">The default support domain query.</param>
+        /// <returns>The same <see cref="SeraAiStudioQuery"/>, updated to include the "DefaultSupportDomain" sub-query.</returns>
+        public SeraAiStudioQuery SelectDefaultSupportDomain(AccountQuery query)
+        {
+            if (query is null)
+                throw new ArgumentNullException(nameof(query));
+
+            return Select("defaultSupportDomain", query, false);
+        }
+
+        /// <summary>
         /// Request template the virtual agent falls back to when it cannot match a request to a template. When empty, a standard request is created instead.
         /// </summary>
         /// <param name="query">The fallback request template query.</param>

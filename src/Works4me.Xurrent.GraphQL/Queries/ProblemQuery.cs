@@ -94,6 +94,19 @@ namespace Works4me.Xurrent.GraphQL
         }
 
         /// <summary>
+        /// Inline images linked to the Customer resolution field.
+        /// </summary>
+        /// <param name="query">The customer resolution attachments query.</param>
+        /// <returns>The same <see cref="ProblemQuery"/>, updated to include the "CustomerResolutionAttachments" sub-query.</returns>
+        public ProblemQuery SelectCustomerResolutionAttachments(AttachmentQuery query)
+        {
+            if (query is null)
+                throw new ArgumentNullException(nameof(query));
+
+            return Select("customerResolutionAttachments", query, true);
+        }
+
+        /// <summary>
         /// The knowledge article which instructions should be followed to resolve incidents caused by this problem until a structural solution has been implemented.
         /// </summary>
         /// <param name="query">The knowledge article query.</param>
@@ -185,6 +198,19 @@ namespace Works4me.Xurrent.GraphQL
         }
 
         /// <summary>
+        /// Inline images linked to the Resolution field.
+        /// </summary>
+        /// <param name="query">The resolution attachments query.</param>
+        /// <returns>The same <see cref="ProblemQuery"/>, updated to include the "ResolutionAttachments" sub-query.</returns>
+        public ProblemQuery SelectResolutionAttachments(AttachmentQuery query)
+        {
+            if (query is null)
+                throw new ArgumentNullException(nameof(query));
+
+            return Select("resolutionAttachments", query, true);
+        }
+
+        /// <summary>
         /// The service in which instance(s) the problem resides.
         /// </summary>
         /// <param name="query">The service query.</param>
@@ -247,6 +273,19 @@ namespace Works4me.Xurrent.GraphQL
                 throw new ArgumentNullException(nameof(query));
 
             return Select("tags", query, true);
+        }
+
+        /// <summary>
+        /// Tasks of this problem, in the order in which the problem manager placed them.
+        /// </summary>
+        /// <param name="query">The tasks query.</param>
+        /// <returns>The same <see cref="ProblemQuery"/>, updated to include the "Tasks" sub-query.</returns>
+        public ProblemQuery SelectTasks(ProblemTaskQuery query)
+        {
+            if (query is null)
+                throw new ArgumentNullException(nameof(query));
+
+            return Select("tasks", query, true);
         }
 
         /// <summary>

@@ -6,7 +6,7 @@ namespace Works4me.Xurrent.GraphQL
     /// <summary>
     /// The <see cref="WorkflowTaskApproval"/> query class.
     /// </summary>
-    public class WorkflowTaskApprovalQuery : Query<WorkflowTaskApproval, WorkflowTaskApprovalQuery, DefaultView, WorkflowTaskApprovalField, TaskApprovalFilterField, DefaultOrderField>
+    public class WorkflowTaskApprovalQuery : Query<WorkflowTaskApproval, WorkflowTaskApprovalQuery, DefaultView, WorkflowTaskApprovalField, TaskApprovalFilterField, WorkflowTaskApprovalOrderField>
     {
         /// <summary>
         /// Initialize a new <see cref="WorkflowTaskApprovalQuery"/> instance.

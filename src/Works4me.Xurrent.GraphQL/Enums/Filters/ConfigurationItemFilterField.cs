@@ -128,10 +128,16 @@ namespace Works4me.Xurrent.GraphQL
         ProductModel,
 
         /// <summary>
-        /// Filter on RAM amount.
+        /// Filter on RAM amount (GB).
         /// </summary>
         [XurrentEnum("ramAmount")]
         RamAmount,
+
+        /// <summary>
+        /// Filter on RAM amount.
+        /// </summary>
+        [XurrentEnum("ramBytes")]
+        RamBytes,
 
         /// <summary>
         /// Filter on Rule set.

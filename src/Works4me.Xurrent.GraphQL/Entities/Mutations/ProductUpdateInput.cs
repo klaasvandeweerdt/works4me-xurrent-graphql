@@ -23,6 +23,7 @@ namespace Works4me.Xurrent.GraphQL.Mutations
         private ProductDepreciationMethod? _depreciationMethod;
         private bool? _disabled;
         private string? _financialOwnerId;
+        private bool? _ignoreNewCustomFields;
         private string? _model;
         private string? _name;
         private string? _productID;
@@ -163,6 +164,16 @@ namespace Works4me.Xurrent.GraphQL.Mutations
         {
             get => _financialOwnerId;
             set => _financialOwnerId = Set("financialOwnerId", value);
+        }
+
+        /// <summary>
+        /// Whether CI reconciliation drops custom fields that the product's UI extension does not define, instead of holding the change in the Enhancing Product phase.
+        /// </summary>
+        [XurrentField("ignoreNewCustomFields")]
+        public bool? IgnoreNewCustomFields
+        {
+            get => _ignoreNewCustomFields;
+            set => _ignoreNewCustomFields = Set("ignoreNewCustomFields", value);
         }
 
         /// <summary>

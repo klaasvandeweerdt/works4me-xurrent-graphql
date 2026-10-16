@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.ObjectModel;
+using System.Numerics;
 using Works4me.Xurrent.GraphQL.Attributes;
 
 namespace Works4me.Xurrent.GraphQL.Mutations
@@ -47,6 +48,7 @@ namespace Works4me.Xurrent.GraphQL.Mutations
         private decimal? _purchaseValue;
         private Currency? _purchaseValueCurrency;
         private decimal? _ramAmount;
+        private BigInteger? _ramBytes;
         private RecurrenceInput? _recurrence;
         private string? _remarks;
         private Collection<AttachmentInput>? _remarksAttachments;
@@ -338,10 +340,21 @@ namespace Works4me.Xurrent.GraphQL.Mutations
         /// The amount of RAM (in GB) of this configuration item.
         /// </summary>
         [XurrentField("ramAmount")]
+        [Obsolete("Use `ramBytes` instead.")]
         public decimal? RamAmount
         {
             get => _ramAmount;
             set => _ramAmount = Set("ramAmount", value);
+        }
+
+        /// <summary>
+        /// The amount of RAM (in bytes) of this configuration item.
+        /// </summary>
+        [XurrentField("ramBytes")]
+        public BigInteger? RamBytes
+        {
+            get => _ramBytes;
+            set => _ramBytes = Set("ramBytes", value);
         }
 
         /// <summary>

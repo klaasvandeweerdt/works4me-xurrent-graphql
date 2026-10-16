@@ -11,7 +11,7 @@ namespace Works4me.Xurrent.GraphQL
     /// </summary>
     [DebuggerDisplay("{Id}")]
     [XurrentEntity("ProjectTemplate")]
-    public sealed class ProjectTemplate : IDataItem, INode, IRecord
+    public sealed class ProjectTemplate : IDataItem, IHasTranslations, INode, IRecord
     {
         /// <summary>
         /// The account this record belongs to.
@@ -69,6 +69,13 @@ namespace Works4me.Xurrent.GraphQL
         /// </summary>
         public ReadOnlyDataCollection<ProjectTaskTemplateRelation>? TaskTemplateRelations { get => TaskTemplateRelationsCollection?.Data is null ? null : new ReadOnlyDataCollection<ProjectTaskTemplateRelation>(TaskTemplateRelationsCollection.Data); }
 
+        [XurrentField("translations")]
+        internal PagedResponse<Translation>? TranslationsCollection { get; set; }
+        /// <summary>
+        /// Translations associated with this object.
+        /// </summary>
+        public ReadOnlyDataCollection<Translation>? Translations { get => TranslationsCollection?.Data is null ? null : new ReadOnlyDataCollection<Translation>(TranslationsCollection.Data); }
+
         /// <summary>
         /// The date and time of the last update of the record. If the record has no updates it contains the <c>createdAt</c> value.
         /// </summary>
@@ -95,6 +102,7 @@ namespace Works4me.Xurrent.GraphQL
             {
                 PhasesCollection?.Data?.AddRange(projectTemplate.Phases);
                 TaskTemplateRelationsCollection?.Data?.AddRange(projectTemplate.TaskTemplateRelations);
+                TranslationsCollection?.Data?.AddRange(projectTemplate.Translations);
             }
         }
 
@@ -111,6 +119,10 @@ namespace Works4me.Xurrent.GraphQL
 
             if (TaskTemplateRelationsCollection is not null)
                 foreach (ExecutionPageInfo pageInfo in TaskTemplateRelationsCollection.GetPageInfo("taskTemplateRelations", depth))
+                    yield return pageInfo;
+
+            if (TranslationsCollection is not null)
+                foreach (ExecutionPageInfo pageInfo in TranslationsCollection.GetPageInfo("translations", depth))
                     yield return pageInfo;
         }
     }

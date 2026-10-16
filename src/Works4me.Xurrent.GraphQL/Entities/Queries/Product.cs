@@ -85,6 +85,12 @@ namespace Works4me.Xurrent.GraphQL
         public string Id { get; internal set; } = string.Empty;
 
         /// <summary>
+        /// Whether CI reconciliation drops custom fields that the product's UI extension does not define, instead of holding the change in the Enhancing Product phase.
+        /// </summary>
+        [XurrentField("ignoreNewCustomFields")]
+        public bool? IgnoreNewCustomFields { get; internal set; }
+
+        /// <summary>
         /// The model of the product.
         /// </summary>
         [XurrentField("model")]

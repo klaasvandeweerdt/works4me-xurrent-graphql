@@ -20,6 +20,12 @@ namespace Works4me.Xurrent.GraphQL
         AgileBoard,
 
         /// <summary>
+        /// The allow mentions field.
+        /// </summary>
+        [XurrentEnum("allowMentions")]
+        AllowMentions,
+
+        /// <summary>
         /// The auto assign field.
         /// </summary>
         [XurrentEnum("autoAssign")]

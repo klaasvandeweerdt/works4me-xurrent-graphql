@@ -984,6 +984,44 @@ namespace Works4me.Xurrent.GraphQL
             return MutationAsync(data, query, ct);
         }
 
+        /// <param name="data">The input data for the problem task mutation.</param>
+        /// <param name="ct">The <see cref="CancellationToken"/> for request cancellation.</param>
+        /// <returns>A task that represents the asynchronous mutation operation. The task result contains a payload with the requested problem task fields and, when provided as input, the client mutation ID.</returns>
+        /// <exception cref="ArgumentNullException">Thrown when <paramref name="data"/> is null.</exception>
+        public Task<ProblemTaskCreatePayload> ProblemTaskCreateAsync(ProblemTaskCreateInput data, CancellationToken ct = default)
+        {
+            return MutationAsync(data, ct);
+        }
+
+        /// <param name="data">The input data for the problem task mutation.</param>
+        /// <param name="query">The query specifying which fields to return in the response.</param>
+        /// <param name="ct">The <see cref="CancellationToken"/> for request cancellation.</param>
+        /// <returns>A task that represents the asynchronous mutation operation. The task result includes the client mutation ID and the requested problem task fields.</returns>
+        /// <exception cref="ArgumentNullException">Thrown when <paramref name="data"/> or <paramref name="query"/> is null.</exception>
+        public Task<ProblemTaskCreatePayload> ProblemTaskCreateAsync(ProblemTaskCreateInput data, ProblemTaskQuery query, CancellationToken ct = default)
+        {
+            return MutationAsync(data, query, ct);
+        }
+
+        /// <param name="data">The input data for the problem task mutation.</param>
+        /// <param name="ct">The <see cref="CancellationToken"/> for request cancellation.</param>
+        /// <returns>A task that represents the asynchronous mutation operation. The task result contains a payload with the requested problem task fields and, when provided as input, the client mutation ID.</returns>
+        /// <exception cref="ArgumentNullException">Thrown when <paramref name="data"/> is null.</exception>
+        public Task<ProblemTaskUpdatePayload> ProblemTaskUpdateAsync(ProblemTaskUpdateInput data, CancellationToken ct = default)
+        {
+            return MutationAsync(data, ct);
+        }
+
+        /// <param name="data">The input data for the problem task mutation.</param>
+        /// <param name="query">The query specifying which fields to return in the response.</param>
+        /// <param name="ct">The <see cref="CancellationToken"/> for request cancellation.</param>
+        /// <returns>A task that represents the asynchronous mutation operation. The task result includes the client mutation ID and the requested problem task fields.</returns>
+        /// <exception cref="ArgumentNullException">Thrown when <paramref name="data"/> or <paramref name="query"/> is null.</exception>
+        public Task<ProblemTaskUpdatePayload> ProblemTaskUpdateAsync(ProblemTaskUpdateInput data, ProblemTaskQuery query, CancellationToken ct = default)
+        {
+            return MutationAsync(data, query, ct);
+        }
+
         /// <param name="data">The input data for the problem mutation.</param>
         /// <param name="ct">The <see cref="CancellationToken"/> for request cancellation.</param>
         /// <returns>A task that represents the asynchronous mutation operation. The task result contains a payload with the requested problem fields and, when provided as input, the client mutation ID.</returns>

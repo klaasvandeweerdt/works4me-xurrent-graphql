@@ -50,6 +50,12 @@ namespace Works4me.Xurrent.GraphQL
         CurrentAccount,
 
         /// <summary>
+        /// Major Incidents.
+        /// </summary>
+        [XurrentEnum("major_incidents")]
+        MajorIncidents,
+
+        /// <summary>
         /// Requests for Problem Identification.
         /// </summary>
         [XurrentEnum("problem_management_review")]

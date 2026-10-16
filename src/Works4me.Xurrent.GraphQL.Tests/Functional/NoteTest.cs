@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Runtime.Remoting;
 using System.Threading.Tasks;
 using Works4me.Xurrent.GraphQL.Mutations;
 using Works4me.Xurrent.GraphQL.Tests.Shared;

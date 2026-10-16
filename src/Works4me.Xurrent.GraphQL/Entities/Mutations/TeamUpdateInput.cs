@@ -19,6 +19,7 @@ namespace Works4me.Xurrent.GraphQL.Mutations
         private Collection<AttachmentInput>? _customFieldsAttachments;
         private string? _uiExtensionId;
         private string? _agileBoardId;
+        private bool? _allowMentions;
         private bool? _autoAssign;
         private string? _configurationManagerId;
         private string? _coordinatorId;
@@ -111,6 +112,16 @@ namespace Works4me.Xurrent.GraphQL.Mutations
         {
             get => _agileBoardId;
             set => _agileBoardId = Set("agileBoardId", value);
+        }
+
+        /// <summary>
+        /// Whether the team can be @-mentioned in a note.
+        /// </summary>
+        [XurrentField("allowMentions")]
+        public bool? AllowMentions
+        {
+            get => _allowMentions;
+            set => _allowMentions = Set("allowMentions", value);
         }
 
         /// <summary>

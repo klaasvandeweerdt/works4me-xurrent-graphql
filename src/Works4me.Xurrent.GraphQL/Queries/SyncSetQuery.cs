@@ -85,6 +85,7 @@ namespace Works4me.Xurrent.GraphQL
         /// <param name="pdfDesignQuery">The pdf design query.</param>
         /// <param name="personQuery">The person query.</param>
         /// <param name="problemQuery">The problem query.</param>
+        /// <param name="problemTaskQuery">The problem task query.</param>
         /// <param name="productQuery">The product query.</param>
         /// <param name="productBacklogQuery">The product backlog query.</param>
         /// <param name="productCategoryQuery">The product category query.</param>
@@ -168,6 +169,7 @@ namespace Works4me.Xurrent.GraphQL
             PdfDesignQuery? pdfDesignQuery = null,
             PersonQuery? personQuery = null,
             ProblemQuery? problemQuery = null,
+            ProblemTaskQuery? problemTaskQuery = null,
             ProductQuery? productQuery = null,
             ProductBacklogQuery? productBacklogQuery = null,
             ProductCategoryQuery? productCategoryQuery = null,
@@ -250,6 +252,7 @@ namespace Works4me.Xurrent.GraphQL
             query = query.SelectOnType("selectedRecords", pdfDesignQuery ?? new(), true);
             query = query.SelectOnType("selectedRecords", personQuery ?? new(), true);
             query = query.SelectOnType("selectedRecords", problemQuery ?? new(), true);
+            query = query.SelectOnType("selectedRecords", problemTaskQuery ?? new(), true);
             query = query.SelectOnType("selectedRecords", productQuery ?? new(), true);
             query = query.SelectOnType("selectedRecords", productBacklogQuery ?? new(), true);
             query = query.SelectOnType("selectedRecords", productCategoryQuery ?? new(), true);
@@ -705,6 +708,21 @@ namespace Works4me.Xurrent.GraphQL
         /// <param name="query">The selected records query.</param>
         /// <returns>The same <see cref="SyncSetQuery"/>, updated to include the "SelectedRecords" sub-query.</returns>
         public SyncSetQuery SelectSelectedRecords(ProblemQuery query)
+        {
+            if (query is null)
+                throw new ArgumentNullException(nameof(query));
+
+            return SelectOnType("selectedRecords", query, true);
+        }
+
+        /// <summary>
+        /// Individual records selected to be included in the sync set.<br />
+        /// Use this method along with other <c>SelectSelectedRecords()</c> calls to cast different object types.<br />
+        /// If a specific type is not queried via <c>SelectSelectedRecords()</c>, it defaults to a <c>null</c> value.<br />
+        /// </summary>
+        /// <param name="query">The selected records query.</param>
+        /// <returns>The same <see cref="SyncSetQuery"/>, updated to include the "SelectedRecords" sub-query.</returns>
+        public SyncSetQuery SelectSelectedRecords(ProblemTaskQuery query)
         {
             if (query is null)
                 throw new ArgumentNullException(nameof(query));

@@ -393,6 +393,19 @@ namespace Works4me.Xurrent.GraphQL
         }
 
         /// <summary>
+        /// The teams that held the request, one entry per period a team held it, from the first to the most recent. Only entries filed under the account that has been specified in the <c>x-xurrent-account</c> header of the API call are returned.
+        /// </summary>
+        /// <param name="query">The team involvements query.</param>
+        /// <returns>The same <see cref="RequestQuery"/>, updated to include the "TeamInvolvements" sub-query.</returns>
+        public RequestQuery SelectTeamInvolvements(TeamInvolvementQuery query)
+        {
+            if (query is null)
+                throw new ArgumentNullException(nameof(query));
+
+            return Select("teamInvolvements", query, true);
+        }
+
+        /// <summary>
         /// The link to the request template that was last applied to the request.
         /// </summary>
         /// <param name="query">The template query.</param>

@@ -25,6 +25,7 @@ namespace Works4me.Xurrent.GraphQL.Mutations
         private bool? _disabled;
         private Collection<string>? _doNotTranslateLanguages;
         private string? _employeeID;
+        private bool? _excludeGroupMentionNotifications;
         private bool? _excludeTeamNotifications;
         private string? _information;
         private Collection<AttachmentInput>? _informationAttachments;
@@ -194,6 +195,16 @@ namespace Works4me.Xurrent.GraphQL.Mutations
         {
             get => _employeeID;
             set => _employeeID = Set("employeeID", value);
+        }
+
+        /// <summary>
+        /// Whether notifications about a mention of one of the person's teams should be excluded from all notifications.
+        /// </summary>
+        [XurrentField("excludeGroupMentionNotifications")]
+        public bool? ExcludeGroupMentionNotifications
+        {
+            get => _excludeGroupMentionNotifications;
+            set => _excludeGroupMentionNotifications = Set("excludeGroupMentionNotifications", value);
         }
 
         /// <summary>

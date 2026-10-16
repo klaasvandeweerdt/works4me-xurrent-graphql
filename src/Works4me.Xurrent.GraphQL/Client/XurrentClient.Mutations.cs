@@ -1550,6 +1550,66 @@ namespace Works4me.Xurrent.GraphQL
             return MutationAsync<ProblemCreatePayload, ProblemCreateInput>(GetAccountId(), new ProblemCreateMutation(data, query), ct);
         }
 
+        /// <param name="data">The input data for the problem task mutation.</param>
+        /// <param name="ct">The <see cref="CancellationToken"/> for request cancellation.</param>
+        /// <returns>A task that represents the asynchronous mutation operation. The task result contains a payload with the requested problem task fields and, when provided as input, the client mutation ID.</returns>
+        /// <exception cref="ArgumentNullException">Thrown when <paramref name="data"/> is null.</exception>
+        [EditorBrowsable(EditorBrowsableState.Advanced)]
+        public Task<ProblemTaskCreatePayload> MutationAsync(ProblemTaskCreateInput data, CancellationToken ct = default)
+        {
+            if (data is null)
+                throw new ArgumentNullException(nameof(data));
+
+            return MutationAsync<ProblemTaskCreatePayload, ProblemTaskCreateInput>(GetAccountId(), new ProblemTaskCreateMutation(data, null), ct);
+        }
+
+        /// <param name="data">The input data for the problem task mutation.</param>
+        /// <param name="query">The query specifying which fields to return in the response.</param>
+        /// <param name="ct">The <see cref="CancellationToken"/> for request cancellation.</param>
+        /// <returns>A task that represents the asynchronous mutation operation. The task result includes the client mutation ID and the requested problem task fields.</returns>
+        /// <exception cref="ArgumentNullException">Thrown when <paramref name="data"/> or <paramref name="query"/> is null.</exception>
+        [EditorBrowsable(EditorBrowsableState.Advanced)]
+        public Task<ProblemTaskCreatePayload> MutationAsync(ProblemTaskCreateInput data, ProblemTaskQuery query, CancellationToken ct = default)
+        {
+            if (data is null)
+                throw new ArgumentNullException(nameof(data));
+
+            if (query is null)
+                throw new ArgumentNullException(nameof(query));
+
+            return MutationAsync<ProblemTaskCreatePayload, ProblemTaskCreateInput>(GetAccountId(), new ProblemTaskCreateMutation(data, query), ct);
+        }
+
+        /// <param name="data">The input data for the problem task mutation.</param>
+        /// <param name="ct">The <see cref="CancellationToken"/> for request cancellation.</param>
+        /// <returns>A task that represents the asynchronous mutation operation. The task result contains a payload with the requested problem task fields and, when provided as input, the client mutation ID.</returns>
+        /// <exception cref="ArgumentNullException">Thrown when <paramref name="data"/> is null.</exception>
+        [EditorBrowsable(EditorBrowsableState.Advanced)]
+        public Task<ProblemTaskUpdatePayload> MutationAsync(ProblemTaskUpdateInput data, CancellationToken ct = default)
+        {
+            if (data is null)
+                throw new ArgumentNullException(nameof(data));
+
+            return MutationAsync<ProblemTaskUpdatePayload, ProblemTaskUpdateInput>(GetAccountId(), new ProblemTaskUpdateMutation(data, null), ct);
+        }
+
+        /// <param name="data">The input data for the problem task mutation.</param>
+        /// <param name="query">The query specifying which fields to return in the response.</param>
+        /// <param name="ct">The <see cref="CancellationToken"/> for request cancellation.</param>
+        /// <returns>A task that represents the asynchronous mutation operation. The task result includes the client mutation ID and the requested problem task fields.</returns>
+        /// <exception cref="ArgumentNullException">Thrown when <paramref name="data"/> or <paramref name="query"/> is null.</exception>
+        [EditorBrowsable(EditorBrowsableState.Advanced)]
+        public Task<ProblemTaskUpdatePayload> MutationAsync(ProblemTaskUpdateInput data, ProblemTaskQuery query, CancellationToken ct = default)
+        {
+            if (data is null)
+                throw new ArgumentNullException(nameof(data));
+
+            if (query is null)
+                throw new ArgumentNullException(nameof(query));
+
+            return MutationAsync<ProblemTaskUpdatePayload, ProblemTaskUpdateInput>(GetAccountId(), new ProblemTaskUpdateMutation(data, query), ct);
+        }
+
         /// <param name="data">The input data for the problem mutation.</param>
         /// <param name="ct">The <see cref="CancellationToken"/> for request cancellation.</param>
         /// <returns>A task that represents the asynchronous mutation operation. The task result contains a payload with the requested problem fields and, when provided as input, the client mutation ID.</returns>

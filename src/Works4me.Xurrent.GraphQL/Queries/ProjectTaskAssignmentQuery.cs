@@ -6,7 +6,7 @@ namespace Works4me.Xurrent.GraphQL
     /// <summary>
     /// The <see cref="ProjectTaskAssignment"/> query class.
     /// </summary>
-    public class ProjectTaskAssignmentQuery : Query<ProjectTaskAssignment, ProjectTaskAssignmentQuery, DefaultView, ProjectTaskAssignmentField, ProjectTaskAssignmentFilterField, DefaultOrderField>
+    public class ProjectTaskAssignmentQuery : Query<ProjectTaskAssignment, ProjectTaskAssignmentQuery, DefaultView, ProjectTaskAssignmentField, ProjectTaskAssignmentFilterField, ProjectTaskAssignmentOrderField>
     {
         /// <summary>
         /// Initialize a new <see cref="ProjectTaskAssignmentQuery"/> instance.

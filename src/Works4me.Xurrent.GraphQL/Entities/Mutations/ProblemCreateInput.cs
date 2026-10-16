@@ -41,6 +41,9 @@ namespace Works4me.Xurrent.GraphQL.Mutations
         private bool? _urgent;
         private DateTime? _waitingUntil;
         private string? _workaround;
+        private string? _resolution;
+        private string? _customerResolution;
+        private bool? _completeRequests;
         private Collection<string>? _configurationItemIds;
         private Collection<string>? _requestIds;
         private Collection<string>? _serviceInstanceIds;
@@ -366,6 +369,36 @@ namespace Works4me.Xurrent.GraphQL.Mutations
         {
             get => _workaround;
             set => _workaround = Set("workaround", value);
+        }
+
+        /// <summary>
+        /// Used to describe how the problem was solved. Required when the status is set to "Solved" in an account that requires a resolution to solve a problem.
+        /// </summary>
+        [XurrentField("resolution")]
+        public string? Resolution
+        {
+            get => _resolution;
+            set => _resolution = Set("resolution", value);
+        }
+
+        /// <summary>
+        /// Used to describe the solution of the problem in wording that the requesters of its linked requests can read. When it holds text, it is sent to those requesters instead of the resolution when the linked requests are completed with the problem.
+        /// </summary>
+        [XurrentField("customerResolution")]
+        public string? CustomerResolution
+        {
+            get => _customerResolution;
+            set => _customerResolution = Set("customerResolution", value);
+        }
+
+        /// <summary>
+        /// Whether to complete the open linked requests of the problem with its customer resolution, or its resolution when no customer resolution is written, when the problem is saved with the status "Solved". Requires a resolution. Requests handed over to a workflow or project, requests grouped into another linked request, and requests that were reopened after a resolution completed them are left out.
+        /// </summary>
+        [XurrentField("completeRequests")]
+        public bool? CompleteRequests
+        {
+            get => _completeRequests;
+            set => _completeRequests = Set("completeRequests", value);
         }
 
         /// <summary>

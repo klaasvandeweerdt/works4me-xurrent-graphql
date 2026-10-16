@@ -56,6 +56,12 @@ namespace Works4me.Xurrent.GraphQL
         CustomFields,
 
         /// <summary>
+        /// The customer resolution field.
+        /// </summary>
+        [XurrentEnum("customerResolution")]
+        CustomerResolution,
+
+        /// <summary>
         /// The id field.
         /// </summary>
         [XurrentEnum("id")]
@@ -132,6 +138,12 @@ namespace Works4me.Xurrent.GraphQL
         /// </summary>
         [XurrentEnum("project")]
         Project,
+
+        /// <summary>
+        /// The resolution field.
+        /// </summary>
+        [XurrentEnum("resolution")]
+        Resolution,
 
         /// <summary>
         /// The resolution duration field.

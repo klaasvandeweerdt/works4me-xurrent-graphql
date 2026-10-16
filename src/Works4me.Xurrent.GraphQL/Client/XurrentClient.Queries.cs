@@ -694,6 +694,34 @@ namespace Works4me.Xurrent.GraphQL
         }
 
         /// <summary>
+        /// Executes the specified <see cref="ProblemTaskQuery"/> and returns a <see cref="ReadOnlyDataCollection{ProblemTask}"/> of results, performing pagination as needed.
+        /// </summary>
+        /// <param name="query">The <see cref="ProblemTaskQuery"/> to execute.</param>
+        /// <param name="ct">The <see cref="CancellationToken"/> for request cancellation.</param>
+        /// <returns>A <see cref="Task{ReadOnlyDataCollection}"/> representing the asynchronous operation, containing a <see cref="ReadOnlyDataCollection{ProblemTask}"/> of results.</returns>
+        public Task<ReadOnlyDataCollection<ProblemTask>> GetAsync(ProblemTaskQuery query, CancellationToken ct = default)
+        {
+            if (query is null)
+                throw new ArgumentNullException(nameof(query));
+
+            return GetAsync<ProblemTask>(GetAccountId(), query, _defaultItemsPerRequest, _maxRequestsPerQuery, ct);
+        }
+
+        /// <summary>
+        /// Streams paged results for the specified <see cref="ProblemTaskQuery"/>, yielding each <see cref="ReadOnlyDataCollection{ProblemTask}"/> page as it arrives.
+        /// </summary>
+        /// <param name="query">The <see cref="ProblemTaskQuery"/> to execute.</param>
+        /// <param name="ct">The <see cref="CancellationToken"/> for request cancellation.</param>
+        /// <returns>An <see cref="IAsyncEnumerable{ReadOnlyDataCollection}"/> yielding each <see cref="ReadOnlyDataCollection{ProblemTask}"/> page of results.</returns>
+        public IAsyncEnumerable<ProblemTask> StreamAsync(ProblemTaskQuery query, CancellationToken ct = default)
+        {
+            if (query is null)
+                throw new ArgumentNullException(nameof(query));
+
+            return StreamAsync<ProblemTask>(GetAccountId(), query, _defaultItemsPerRequest, _maxRequestsPerQuery, ct);
+        }
+
+        /// <summary>
         /// Executes the specified <see cref="ProblemQuery"/> and returns a <see cref="ReadOnlyDataCollection{Problem}"/> of results, performing pagination as needed.
         /// </summary>
         /// <param name="query">The <see cref="ProblemQuery"/> to execute.</param>
@@ -1783,6 +1811,34 @@ namespace Works4me.Xurrent.GraphQL
                 throw new ArgumentNullException(nameof(query));
 
             return StreamAsync<WorkflowTask>(GetAccountId(), query, _defaultItemsPerRequest, _maxRequestsPerQuery, ct);
+        }
+
+        /// <summary>
+        /// Executes the specified <see cref="TeamInvolvementQuery"/> and returns a <see cref="ReadOnlyDataCollection{TeamInvolvement}"/> of results, performing pagination as needed.
+        /// </summary>
+        /// <param name="query">The <see cref="TeamInvolvementQuery"/> to execute.</param>
+        /// <param name="ct">The <see cref="CancellationToken"/> for request cancellation.</param>
+        /// <returns>A <see cref="Task{ReadOnlyDataCollection}"/> representing the asynchronous operation, containing a <see cref="ReadOnlyDataCollection{TeamInvolvement}"/> of results.</returns>
+        public Task<ReadOnlyDataCollection<TeamInvolvement>> GetAsync(TeamInvolvementQuery query, CancellationToken ct = default)
+        {
+            if (query is null)
+                throw new ArgumentNullException(nameof(query));
+
+            return GetAsync<TeamInvolvement>(GetAccountId(), query, _defaultItemsPerRequest, _maxRequestsPerQuery, ct);
+        }
+
+        /// <summary>
+        /// Streams paged results for the specified <see cref="TeamInvolvementQuery"/>, yielding each <see cref="ReadOnlyDataCollection{TeamInvolvement}"/> page as it arrives.
+        /// </summary>
+        /// <param name="query">The <see cref="TeamInvolvementQuery"/> to execute.</param>
+        /// <param name="ct">The <see cref="CancellationToken"/> for request cancellation.</param>
+        /// <returns>An <see cref="IAsyncEnumerable{ReadOnlyDataCollection}"/> yielding each <see cref="ReadOnlyDataCollection{TeamInvolvement}"/> page of results.</returns>
+        public IAsyncEnumerable<TeamInvolvement> StreamAsync(TeamInvolvementQuery query, CancellationToken ct = default)
+        {
+            if (query is null)
+                throw new ArgumentNullException(nameof(query));
+
+            return StreamAsync<TeamInvolvement>(GetAccountId(), query, _defaultItemsPerRequest, _maxRequestsPerQuery, ct);
         }
 
         /// <summary>

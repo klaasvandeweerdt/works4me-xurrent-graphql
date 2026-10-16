@@ -35,6 +35,7 @@ namespace Works4me.Xurrent.GraphQL
         /// <param name="configurationItemQuery">The configuration item query.</param>
         /// <param name="personQuery">The person query.</param>
         /// <param name="problemQuery">The problem query.</param>
+        /// <param name="problemTaskQuery">The problem task query.</param>
         /// <param name="projectQuery">The project query.</param>
         /// <param name="projectTaskQuery">The project task query.</param>
         /// <param name="releaseQuery">The release query.</param>
@@ -50,6 +51,7 @@ namespace Works4me.Xurrent.GraphQL
             ConfigurationItemQuery? configurationItemQuery = null,
             PersonQuery? personQuery = null,
             ProblemQuery? problemQuery = null,
+            ProblemTaskQuery? problemTaskQuery = null,
             ProjectQuery? projectQuery = null,
             ProjectTaskQuery? projectTaskQuery = null,
             ReleaseQuery? releaseQuery = null,
@@ -64,6 +66,7 @@ namespace Works4me.Xurrent.GraphQL
             ArchiveQuery query = SelectOnType("archived", configurationItemQuery ?? new(), false);
             query = query.SelectOnType("archived", personQuery ?? new(), false);
             query = query.SelectOnType("archived", problemQuery ?? new(), false);
+            query = query.SelectOnType("archived", problemTaskQuery ?? new(), false);
             query = query.SelectOnType("archived", projectQuery ?? new(), false);
             query = query.SelectOnType("archived", projectTaskQuery ?? new(), false);
             query = query.SelectOnType("archived", releaseQuery ?? new(), false);
@@ -115,6 +118,21 @@ namespace Works4me.Xurrent.GraphQL
         /// <param name="query">The archived query.</param>
         /// <returns>The same <see cref="ArchiveQuery"/>, updated to include the "Archived" sub-query.</returns>
         public ArchiveQuery SelectArchived(ProblemQuery query)
+        {
+            if (query is null)
+                throw new ArgumentNullException(nameof(query));
+
+            return SelectOnType("archived", query, false);
+        }
+
+        /// <summary>
+        /// The archived record.<br />
+        /// Use this method along with other <c>SelectArchived()</c> calls to cast different object types.<br />
+        /// If a specific type is not queried via <c>SelectArchived()</c>, it defaults to a <c>null</c> value.<br />
+        /// </summary>
+        /// <param name="query">The archived query.</param>
+        /// <returns>The same <see cref="ArchiveQuery"/>, updated to include the "Archived" sub-query.</returns>
+        public ArchiveQuery SelectArchived(ProblemTaskQuery query)
         {
             if (query is null)
                 throw new ArgumentNullException(nameof(query));
