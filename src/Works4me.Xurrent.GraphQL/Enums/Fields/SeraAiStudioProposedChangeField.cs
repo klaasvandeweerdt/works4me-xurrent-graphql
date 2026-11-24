@@ -29,6 +29,12 @@ namespace Works4me.Xurrent.GraphQL
         /// The proposed field.
         /// </summary>
         [XurrentEnum("proposed")]
-        Proposed
+        Proposed,
+
+        /// <summary>
+        /// The severity field.
+        /// </summary>
+        [XurrentEnum("severity")]
+        Severity
     }
 }

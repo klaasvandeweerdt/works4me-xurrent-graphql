@@ -15,14 +15,20 @@ namespace Works4me.Xurrent.GraphQL.Mutations
         private string? _sourceID;
         private Uri? _pictureUri;
         private string? _uiExtensionId;
+        private string? _ciUiExtensionId;
         private bool? _disabled;
         private string? _group;
         private string? _name;
         private long? _reviewEndOfSupportDays;
+        private string? _reviewEndOfSupportTemplateId;
         private long? _reviewInUseSinceDays;
+        private string? _reviewInUseSinceTemplateId;
         private long? _reviewLastSeenDays;
+        private string? _reviewLastSeenTemplateId;
         private long? _reviewLicenseExpiryDays;
+        private string? _reviewLicenseExpiryTemplateId;
         private long? _reviewWarrantyExpiryDays;
+        private string? _reviewWarrantyExpiryTemplateId;
         private ProductCategoryRuleSet? _ruleSet;
         private string _id;
 
@@ -77,6 +83,16 @@ namespace Works4me.Xurrent.GraphQL.Mutations
         }
 
         /// <summary>
+        /// Identifier of the UI extension that the products in this category get for their configuration items. When it changes, the products that use it change with it.
+        /// </summary>
+        [XurrentField("ciUiExtensionId")]
+        public string? CiUiExtensionId
+        {
+            get => _ciUiExtensionId;
+            set => _ciUiExtensionId = Set("ciUiExtensionId", value);
+        }
+
+        /// <summary>
         /// Whether the product category may not be related to any more products.
         /// </summary>
         [XurrentField("disabled")]
@@ -117,6 +133,16 @@ namespace Works4me.Xurrent.GraphQL.Mutations
         }
 
         /// <summary>
+        /// Identifier of the request template used to create a request straight away when a lifecycle review is flagged for the end-of-support date. Leave empty to have the review wait in the Lifecycle Reviews queue.
+        /// </summary>
+        [XurrentField("reviewEndOfSupportTemplateId")]
+        public string? ReviewEndOfSupportTemplateId
+        {
+            get => _reviewEndOfSupportTemplateId;
+            set => _reviewEndOfSupportTemplateId = Set("reviewEndOfSupportTemplateId", value);
+        }
+
+        /// <summary>
         /// Number of days since the in use since date to flag a configuration item for review.
         /// </summary>
         [XurrentField("reviewInUseSinceDays")]
@@ -124,6 +150,16 @@ namespace Works4me.Xurrent.GraphQL.Mutations
         {
             get => _reviewInUseSinceDays;
             set => _reviewInUseSinceDays = Set("reviewInUseSinceDays", value);
+        }
+
+        /// <summary>
+        /// Identifier of the request template used to create a request straight away when a lifecycle review is flagged for the in-use-since date. Leave empty to have the review wait in the Lifecycle Reviews queue.
+        /// </summary>
+        [XurrentField("reviewInUseSinceTemplateId")]
+        public string? ReviewInUseSinceTemplateId
+        {
+            get => _reviewInUseSinceTemplateId;
+            set => _reviewInUseSinceTemplateId = Set("reviewInUseSinceTemplateId", value);
         }
 
         /// <summary>
@@ -137,6 +173,16 @@ namespace Works4me.Xurrent.GraphQL.Mutations
         }
 
         /// <summary>
+        /// Identifier of the request template used to create a request straight away when a lifecycle review is flagged for the last-seen date. Leave empty to have the review wait in the Lifecycle Reviews queue.
+        /// </summary>
+        [XurrentField("reviewLastSeenTemplateId")]
+        public string? ReviewLastSeenTemplateId
+        {
+            get => _reviewLastSeenTemplateId;
+            set => _reviewLastSeenTemplateId = Set("reviewLastSeenTemplateId", value);
+        }
+
+        /// <summary>
         /// Number of days before license expiry to flag a configuration item for review.
         /// </summary>
         [XurrentField("reviewLicenseExpiryDays")]
@@ -147,6 +193,16 @@ namespace Works4me.Xurrent.GraphQL.Mutations
         }
 
         /// <summary>
+        /// Identifier of the request template used to create a request straight away when a lifecycle review is flagged for the license-expiry date. Leave empty to have the review wait in the Lifecycle Reviews queue.
+        /// </summary>
+        [XurrentField("reviewLicenseExpiryTemplateId")]
+        public string? ReviewLicenseExpiryTemplateId
+        {
+            get => _reviewLicenseExpiryTemplateId;
+            set => _reviewLicenseExpiryTemplateId = Set("reviewLicenseExpiryTemplateId", value);
+        }
+
+        /// <summary>
         /// Number of days before warranty expiry to flag a configuration item for review.
         /// </summary>
         [XurrentField("reviewWarrantyExpiryDays")]
@@ -154,6 +210,16 @@ namespace Works4me.Xurrent.GraphQL.Mutations
         {
             get => _reviewWarrantyExpiryDays;
             set => _reviewWarrantyExpiryDays = Set("reviewWarrantyExpiryDays", value);
+        }
+
+        /// <summary>
+        /// Identifier of the request template used to create a request straight away when a lifecycle review is flagged for the warranty-expiry date. Leave empty to have the review wait in the Lifecycle Reviews queue.
+        /// </summary>
+        [XurrentField("reviewWarrantyExpiryTemplateId")]
+        public string? ReviewWarrantyExpiryTemplateId
+        {
+            get => _reviewWarrantyExpiryTemplateId;
+            set => _reviewWarrantyExpiryTemplateId = Set("reviewWarrantyExpiryTemplateId", value);
         }
 
         /// <summary>

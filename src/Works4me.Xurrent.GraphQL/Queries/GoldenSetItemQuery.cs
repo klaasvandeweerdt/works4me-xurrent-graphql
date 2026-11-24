@@ -99,5 +99,18 @@ namespace Works4me.Xurrent.GraphQL
 
             return Select("seraAiStudio", query, false);
         }
+
+        /// <summary>
+        /// Support domain this item tests. Null when the item names none, in which case a run settles the domain from the run-as person's coverage, as a live conversation does.
+        /// </summary>
+        /// <param name="query">The support domain account query.</param>
+        /// <returns>The same <see cref="GoldenSetItemQuery"/>, updated to include the "SupportDomainAccount" sub-query.</returns>
+        public GoldenSetItemQuery SelectSupportDomainAccount(AccountQuery query)
+        {
+            if (query is null)
+                throw new ArgumentNullException(nameof(query));
+
+            return Select("supportDomainAccount", query, false);
+        }
     }
 }

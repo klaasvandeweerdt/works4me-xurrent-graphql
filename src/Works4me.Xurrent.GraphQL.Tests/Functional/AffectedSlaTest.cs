@@ -28,7 +28,10 @@ namespace Works4me.Xurrent.GraphQL.Tests.Functional
                 Assert.NotNull(affectedSla.Id);
 
                 ReadOnlyDataCollection<AffectedSla> selectedAffectedSlas = await _client.GetAsync(new AffectedSlaQuery().WithId(affectedSla.Id), TestContext.Current.CancellationToken);
-                Assert.NotNull(selectedAffectedSlas.First()?.Id);
+                Assert.NotNull(selectedAffectedSlas);
+
+                AffectedSla selectedAffectedSla = Assert.Single(selectedAffectedSlas);
+                Assert.NotNull(selectedAffectedSla.Id);
 
                 IEnumerable<AffectedSla> noTargets = affectedSlas.Where(x => x.NextTargetAt is not null && x.NextTargetAt.Value.IsNoTarget());
                 Assert.NotNull(noTargets);

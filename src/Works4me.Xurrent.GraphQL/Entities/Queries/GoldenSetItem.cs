@@ -81,6 +81,12 @@ namespace Works4me.Xurrent.GraphQL
         public GoldenSetItemStatus? Status { get; internal set; }
 
         /// <summary>
+        /// Support domain this item tests. Null when the item names none, in which case a run settles the domain from the run-as person's coverage, as a live conversation does.
+        /// </summary>
+        [XurrentField("supportDomainAccount")]
+        public Account? SupportDomainAccount { get; internal set; }
+
+        /// <summary>
         /// Wall-clock duration of the most recent run, in seconds.
         /// </summary>
         [XurrentField("timeTaken")]

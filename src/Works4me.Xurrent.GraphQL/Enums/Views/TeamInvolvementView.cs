@@ -8,7 +8,7 @@ namespace Works4me.Xurrent.GraphQL
     public enum TeamInvolvementView
     {
         /// <summary>
-        /// Team involvement.
+        /// Team Involvements.
         /// </summary>
         [XurrentEnum("all")]
         All,

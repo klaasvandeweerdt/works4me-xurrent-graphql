@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Linq;
 using System.Threading.Tasks;
 using Works4me.Xurrent.GraphQL.Extensions;
 using Works4me.Xurrent.GraphQL.Tests.Extensions;
@@ -48,8 +47,7 @@ namespace Works4me.Xurrent.GraphQL.Tests.Functional
                     .Where(PersonFilterField.Id, FilterOperator.Equals, people.GetRandomItem().Id)
                     .Select(PersonField.Id, PersonField.Name, PersonField.CreatedAt, PersonField.UpdatedAt), TestContext.Current.CancellationToken);
 
-                Person? person = people.FirstOrDefault();
-                Assert.NotNull(person);
+                Person person = people[0];
                 Assert.True(person.GetIdentifier() > 0);
                 Assert.NotNull(person.CreatedAt);
                 Assert.NotNull(person.UpdatedAt);

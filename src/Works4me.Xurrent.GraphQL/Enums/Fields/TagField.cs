@@ -20,6 +20,12 @@ namespace Works4me.Xurrent.GraphQL
         CreatedAt,
 
         /// <summary>
+        /// The disabled field.
+        /// </summary>
+        [XurrentEnum("disabled")]
+        Disabled,
+
+        /// <summary>
         /// The id field.
         /// </summary>
         [XurrentEnum("id")]

@@ -1730,6 +1730,34 @@ namespace Works4me.Xurrent.GraphQL
         }
 
         /// <summary>
+        /// Executes the specified <see cref="TagQuery"/> and returns a <see cref="ReadOnlyDataCollection{Tag}"/> of results, performing pagination as needed.
+        /// </summary>
+        /// <param name="query">The <see cref="TagQuery"/> to execute.</param>
+        /// <param name="ct">The <see cref="CancellationToken"/> for request cancellation.</param>
+        /// <returns>A <see cref="Task{ReadOnlyDataCollection}"/> representing the asynchronous operation, containing a <see cref="ReadOnlyDataCollection{Tag}"/> of results.</returns>
+        public Task<ReadOnlyDataCollection<Tag>> GetAsync(TagQuery query, CancellationToken ct = default)
+        {
+            if (query is null)
+                throw new ArgumentNullException(nameof(query));
+
+            return GetAsync<Tag>(GetAccountId(), query, _defaultItemsPerRequest, _maxRequestsPerQuery, ct);
+        }
+
+        /// <summary>
+        /// Streams paged results for the specified <see cref="TagQuery"/>, yielding each <see cref="ReadOnlyDataCollection{Tag}"/> page as it arrives.
+        /// </summary>
+        /// <param name="query">The <see cref="TagQuery"/> to execute.</param>
+        /// <param name="ct">The <see cref="CancellationToken"/> for request cancellation.</param>
+        /// <returns>An <see cref="IAsyncEnumerable{ReadOnlyDataCollection}"/> yielding each <see cref="ReadOnlyDataCollection{Tag}"/> page of results.</returns>
+        public IAsyncEnumerable<Tag> StreamAsync(TagQuery query, CancellationToken ct = default)
+        {
+            if (query is null)
+                throw new ArgumentNullException(nameof(query));
+
+            return StreamAsync<Tag>(GetAccountId(), query, _defaultItemsPerRequest, _maxRequestsPerQuery, ct);
+        }
+
+        /// <summary>
         /// Executes the specified <see cref="WorkflowTaskApprovalQuery"/> and returns a <see cref="ReadOnlyDataCollection{WorkflowTaskApproval}"/> of results, performing pagination as needed.
         /// </summary>
         /// <param name="query">The <see cref="WorkflowTaskApprovalQuery"/> to execute.</param>

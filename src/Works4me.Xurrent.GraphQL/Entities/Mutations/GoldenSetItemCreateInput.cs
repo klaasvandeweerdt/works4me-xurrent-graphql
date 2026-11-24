@@ -8,6 +8,7 @@ namespace Works4me.Xurrent.GraphQL.Mutations
     public sealed class GoldenSetItemCreateInput : PropertyChangeSet
     {
         private string? _clientMutationId;
+        private string? _supportDomainAccountId;
         private string _runAsId;
         private string _promptQuery;
         private string _expectedHitId;
@@ -20,6 +21,16 @@ namespace Works4me.Xurrent.GraphQL.Mutations
         {
             get => _clientMutationId;
             set => _clientMutationId = Set("clientMutationId", value);
+        }
+
+        /// <summary>
+        /// ID of the support domain this item tests. Leave empty and a run settles the domain from the run-as person's coverage, as a live conversation does. Only a domain that person is covered by, with Sera AI turned on, is accepted.
+        /// </summary>
+        [XurrentField("supportDomainAccountId")]
+        public string? SupportDomainAccountId
+        {
+            get => _supportDomainAccountId;
+            set => _supportDomainAccountId = Set("supportDomainAccountId", value);
         }
 
         /// <summary>

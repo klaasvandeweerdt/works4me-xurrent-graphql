@@ -6,7 +6,7 @@ namespace Works4me.Xurrent.GraphQL
     /// Represents a read-only collection of keyed data items that can be accessed by their merge key.
     /// </summary>
     /// <typeparam name="T">The type of data item, which must implement <see cref="IDataItem"/>.</typeparam>
-    public interface IReadOnlyDataCollection<T> : IReadOnlyCollection<T> where T : IDataItem
+    public interface IReadOnlyDataCollection<T> : IReadOnlyList<T> where T : IDataItem
     {
         /// <summary>
         /// Determines whether the collection contains an item with the specified merge key.

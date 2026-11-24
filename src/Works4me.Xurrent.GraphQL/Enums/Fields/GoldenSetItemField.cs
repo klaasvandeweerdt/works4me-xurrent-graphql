@@ -74,6 +74,12 @@ namespace Works4me.Xurrent.GraphQL
         Status,
 
         /// <summary>
+        /// The support domain account field.
+        /// </summary>
+        [XurrentEnum("supportDomainAccount")]
+        SupportDomainAccount,
+
+        /// <summary>
         /// The time taken field.
         /// </summary>
         [XurrentEnum("timeTaken")]

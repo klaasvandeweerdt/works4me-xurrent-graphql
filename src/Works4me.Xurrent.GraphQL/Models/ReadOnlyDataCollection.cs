@@ -30,6 +30,12 @@ namespace Works4me.Xurrent.GraphQL
         }
 
         /// <inheritdoc/>
+        public T this[int index]
+        {
+            get => inner[index];
+        }
+
+        /// <inheritdoc/>
         public int Count
         {
             get => inner.Count;

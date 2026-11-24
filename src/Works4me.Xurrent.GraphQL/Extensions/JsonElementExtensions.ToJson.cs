@@ -12,7 +12,7 @@ namespace Works4me.Xurrent.GraphQL.Extensions
         /// </summary>
         public static JsonElement ToJsonElement(this int value)
         {
-            return JsonDocument.Parse(value.ToString(CultureInfo.InvariantCulture)).RootElement.Clone();
+            return ParseJsonElement(value.ToString(CultureInfo.InvariantCulture));
         }
 
         /// <summary>
@@ -20,7 +20,7 @@ namespace Works4me.Xurrent.GraphQL.Extensions
         /// </summary>
         public static JsonElement ToJsonElement(this long value)
         {
-            return JsonDocument.Parse(value.ToString(CultureInfo.InvariantCulture)).RootElement.Clone();
+            return ParseJsonElement(value.ToString(CultureInfo.InvariantCulture));
         }
 
         /// <summary>
@@ -28,15 +28,15 @@ namespace Works4me.Xurrent.GraphQL.Extensions
         /// </summary>
         public static JsonElement ToJsonElement(this short value)
         {
-            return JsonDocument.Parse(value.ToString(CultureInfo.InvariantCulture)).RootElement.Clone();
+            return ParseJsonElement(value.ToString(CultureInfo.InvariantCulture));
         }
 
         /// <summary>
-        /// Converts a <see cref="sbyte"/> value to a <see cref="JsonElement"/>.
+        /// Converts an <see cref="sbyte"/> value to a <see cref="JsonElement"/>.
         /// </summary>
         public static JsonElement ToJsonElement(this sbyte value)
         {
-            return JsonDocument.Parse(value.ToString(CultureInfo.InvariantCulture)).RootElement.Clone();
+            return ParseJsonElement(value.ToString(CultureInfo.InvariantCulture));
         }
 
         /// <summary>
@@ -44,7 +44,7 @@ namespace Works4me.Xurrent.GraphQL.Extensions
         /// </summary>
         public static JsonElement ToJsonElement(this uint value)
         {
-            return JsonDocument.Parse(value.ToString(CultureInfo.InvariantCulture)).RootElement.Clone();
+            return ParseJsonElement(value.ToString(CultureInfo.InvariantCulture));
         }
 
         /// <summary>
@@ -52,7 +52,7 @@ namespace Works4me.Xurrent.GraphQL.Extensions
         /// </summary>
         public static JsonElement ToJsonElement(this ulong value)
         {
-            return JsonDocument.Parse(value.ToString(CultureInfo.InvariantCulture)).RootElement.Clone();
+            return ParseJsonElement(value.ToString(CultureInfo.InvariantCulture));
         }
 
         /// <summary>
@@ -60,7 +60,7 @@ namespace Works4me.Xurrent.GraphQL.Extensions
         /// </summary>
         public static JsonElement ToJsonElement(this ushort value)
         {
-            return JsonDocument.Parse(value.ToString(CultureInfo.InvariantCulture)).RootElement.Clone();
+            return ParseJsonElement(value.ToString(CultureInfo.InvariantCulture));
         }
 
         /// <summary>
@@ -68,7 +68,7 @@ namespace Works4me.Xurrent.GraphQL.Extensions
         /// </summary>
         public static JsonElement ToJsonElement(this byte value)
         {
-            return JsonDocument.Parse(value.ToString(CultureInfo.InvariantCulture)).RootElement.Clone();
+            return ParseJsonElement(value.ToString(CultureInfo.InvariantCulture));
         }
 
         /// <summary>
@@ -76,7 +76,7 @@ namespace Works4me.Xurrent.GraphQL.Extensions
         /// </summary>
         public static JsonElement ToJsonElement(this float value)
         {
-            return JsonDocument.Parse(value.ToString(CultureInfo.InvariantCulture)).RootElement.Clone();
+            return ParseJsonElement(value.ToString(CultureInfo.InvariantCulture));
         }
 
         /// <summary>
@@ -84,7 +84,7 @@ namespace Works4me.Xurrent.GraphQL.Extensions
         /// </summary>
         public static JsonElement ToJsonElement(this double value)
         {
-            return JsonDocument.Parse(value.ToString(CultureInfo.InvariantCulture)).RootElement.Clone();
+            return ParseJsonElement(value.ToString(CultureInfo.InvariantCulture));
         }
 
         /// <summary>
@@ -92,7 +92,7 @@ namespace Works4me.Xurrent.GraphQL.Extensions
         /// </summary>
         public static JsonElement ToJsonElement(this decimal value)
         {
-            return JsonDocument.Parse(value.ToString(CultureInfo.InvariantCulture)).RootElement.Clone();
+            return ParseJsonElement(value.ToString(CultureInfo.InvariantCulture));
         }
 
         /// <summary>
@@ -100,7 +100,7 @@ namespace Works4me.Xurrent.GraphQL.Extensions
         /// </summary>
         public static JsonElement ToJsonElement(this bool value)
         {
-            return JsonDocument.Parse(value ? "true" : "false").RootElement.Clone();
+            return ParseJsonElement(value ? "true" : "false");
         }
 
         /// <summary>
@@ -110,7 +110,7 @@ namespace Works4me.Xurrent.GraphQL.Extensions
         public static JsonElement ToJsonElement(this char value)
         {
             string json = JsonSerializer.Serialize(value.ToString());
-            return JsonDocument.Parse(json).RootElement.Clone();
+            return ParseJsonElement(json);
         }
 
         /// <summary>
@@ -120,7 +120,7 @@ namespace Works4me.Xurrent.GraphQL.Extensions
         public static JsonElement ToJsonElement(this string value)
         {
             string json = JsonSerializer.Serialize(value);
-            return JsonDocument.Parse(json).RootElement.Clone();
+            return ParseJsonElement(json);
         }
 
         /// <summary>
@@ -129,7 +129,7 @@ namespace Works4me.Xurrent.GraphQL.Extensions
         public static JsonElement ToJsonElement<T>(this T[] value)
         {
             string json = JsonSerializer.Serialize(value);
-            return JsonDocument.Parse(json).RootElement.Clone();
+            return ParseJsonElement(json);
         }
 
         /// <summary>
@@ -138,7 +138,7 @@ namespace Works4me.Xurrent.GraphQL.Extensions
         public static JsonElement ToJsonElement<T>(this T value)
         {
             string json = JsonSerializer.Serialize(value);
-            return JsonDocument.Parse(json).RootElement.Clone();
+            return ParseJsonElement(json);
         }
 
         /// <summary>
@@ -147,16 +147,16 @@ namespace Works4me.Xurrent.GraphQL.Extensions
         public static JsonElement ToJsonElement(this DateTime value)
         {
             string json = JsonSerializer.Serialize(value.ToString(Constants.DateTimeFormat, CultureInfo.InvariantCulture));
-            return JsonDocument.Parse(json).RootElement.Clone();
+            return ParseJsonElement(json);
         }
 
         /// <summary>
-        /// Converts a <see cref="DateTimeOffset"/> value to a <see cref="JsonElement"/> using the format yyyy-MM-dd'T'HH:mm:sszzz.
+        /// Converts a <see cref="DateTimeOffset"/> value to a <see cref="JsonElement"/> using the format yyyy-MM-dd'T'HH:mm:ss zzz.
         /// </summary>
         public static JsonElement ToJsonElement(this DateTimeOffset value)
         {
             string json = JsonSerializer.Serialize(value.ToString(Constants.DateTimeFormat, CultureInfo.InvariantCulture));
-            return JsonDocument.Parse(json).RootElement.Clone();
+            return ParseJsonElement(json);
         }
 
 #if NET6_0_OR_GREATER
@@ -166,7 +166,7 @@ namespace Works4me.Xurrent.GraphQL.Extensions
         public static JsonElement ToJsonElement(this DateOnly value)
         {
             string json = JsonSerializer.Serialize(value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
-            return JsonDocument.Parse(json).RootElement.Clone();
+            return ParseJsonElement(json);
         }
 
         /// <summary>
@@ -175,8 +175,23 @@ namespace Works4me.Xurrent.GraphQL.Extensions
         public static JsonElement ToJsonElement(this TimeOnly value)
         {
             string json = JsonSerializer.Serialize(value.ToString("HH:mm:ss", CultureInfo.InvariantCulture));
-            return JsonDocument.Parse(json).RootElement.Clone();
+            return ParseJsonElement(json);
         }
 #endif
+
+        /// <summary>
+        /// Parses a JSON string into an independent <see cref="JsonElement"/> using the parsing API available for the target framework and System.Text.Json version.
+        /// </summary>
+        private static JsonElement ParseJsonElement(string json)
+        {
+#if NETSTANDARD2_0 || NET472 || NET10_0_OR_GREATER
+            return JsonElement.Parse(json);
+#else
+            using(JsonDocument document = JsonDocument.Parse(json))
+            {
+                return document.RootElement.Clone();
+            }
+#endif
+        }
     }
 }

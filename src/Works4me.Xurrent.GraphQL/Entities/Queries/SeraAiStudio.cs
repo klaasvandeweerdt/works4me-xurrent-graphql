@@ -69,7 +69,7 @@ namespace Works4me.Xurrent.GraphQL
         public string? ProposedAgentInstructions { get; internal set; }
 
         /// <summary>
-        /// The individual passages of the proposed rewrite, one per decision. Each carries the <c>id</c> to accept or reject, the <c>original</c> text, the <c>proposed</c> replacement, and a <c>note</c> explaining the change. Present only while <c>validation_status</c> is <c>needs_review</c>.
+        /// The individual passages of the proposed rewrite, one per decision. Each carries the <c>id</c> to accept or reject, the <c>original</c> text, the <c>proposed</c> replacement, a <c>note</c> explaining the change, and the <c>severity</c> of the finding. Present only while <c>validation_status</c> is <c>needs_review</c>.
         /// </summary>
         [XurrentField("proposedChanges")]
         public IReadOnlyList<SeraAiStudioProposedChange>? ProposedChanges { get; internal set; }

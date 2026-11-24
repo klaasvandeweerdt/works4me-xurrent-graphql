@@ -98,7 +98,7 @@ namespace Works4me.Xurrent.GraphQL.Mutations
         }
 
         /// <summary>
-        /// Automatically checked after the time entry has been deleted. The data of a deleted time entry that is older than 3 months can no longer be retrieved.
+        /// Deprecated, this input is ignored. Use <c>timeEntryDelete</c> to delete a time entry.
         /// </summary>
         [XurrentField("deleted")]
         public bool? Deleted

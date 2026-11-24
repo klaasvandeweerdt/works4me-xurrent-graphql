@@ -27,6 +27,12 @@ namespace Works4me.Xurrent.GraphQL
         public DateTime? CreatedAt { get; internal set; }
 
         /// <summary>
+        /// Whether the tag may no longer be applied to records.
+        /// </summary>
+        [XurrentField("disabled")]
+        public bool? Disabled { get; internal set; }
+
+        /// <summary>
         /// Unique identifier of the record.
         /// </summary>
         [XurrentField("id", IsDefaultQueryProperty = true)]

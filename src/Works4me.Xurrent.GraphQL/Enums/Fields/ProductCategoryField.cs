@@ -14,6 +14,12 @@ namespace Works4me.Xurrent.GraphQL
         Account,
 
         /// <summary>
+        /// The ci ui extension field.
+        /// </summary>
+        [XurrentEnum("ciUiExtension")]
+        CiUiExtension,
+
+        /// <summary>
         /// The created at field.
         /// </summary>
         [XurrentEnum("createdAt")]
@@ -62,10 +68,22 @@ namespace Works4me.Xurrent.GraphQL
         ReviewEndOfSupportDays,
 
         /// <summary>
+        /// The review end of support template field.
+        /// </summary>
+        [XurrentEnum("reviewEndOfSupportTemplate")]
+        ReviewEndOfSupportTemplate,
+
+        /// <summary>
         /// The review in use since days field.
         /// </summary>
         [XurrentEnum("reviewInUseSinceDays")]
         ReviewInUseSinceDays,
+
+        /// <summary>
+        /// The review in use since template field.
+        /// </summary>
+        [XurrentEnum("reviewInUseSinceTemplate")]
+        ReviewInUseSinceTemplate,
 
         /// <summary>
         /// The review last seen days field.
@@ -74,16 +92,34 @@ namespace Works4me.Xurrent.GraphQL
         ReviewLastSeenDays,
 
         /// <summary>
+        /// The review last seen template field.
+        /// </summary>
+        [XurrentEnum("reviewLastSeenTemplate")]
+        ReviewLastSeenTemplate,
+
+        /// <summary>
         /// The review license expiry days field.
         /// </summary>
         [XurrentEnum("reviewLicenseExpiryDays")]
         ReviewLicenseExpiryDays,
 
         /// <summary>
+        /// The review license expiry template field.
+        /// </summary>
+        [XurrentEnum("reviewLicenseExpiryTemplate")]
+        ReviewLicenseExpiryTemplate,
+
+        /// <summary>
         /// The review warranty expiry days field.
         /// </summary>
         [XurrentEnum("reviewWarrantyExpiryDays")]
         ReviewWarrantyExpiryDays,
+
+        /// <summary>
+        /// The review warranty expiry template field.
+        /// </summary>
+        [XurrentEnum("reviewWarrantyExpiryTemplate")]
+        ReviewWarrantyExpiryTemplate,
 
         /// <summary>
         /// The rule set field.

@@ -2418,6 +2418,15 @@ namespace Works4me.Xurrent.GraphQL
             return MutationAsync(data, query, ct);
         }
 
+        /// <param name="data">The input data for the mutation.</param>
+        /// <param name="ct">The <see cref="CancellationToken"/> for request cancellation.</param>
+        /// <returns>A task that represents the asynchronous mutation operation. The task result contains a payload where only the client mutation ID is populated when provided as input.</returns>
+        /// <exception cref="ArgumentNullException">Thrown when <paramref name="data"/> is null.</exception>
+        public Task<TimeEntryDeleteMutationPayload> TimeEntryDeleteAsync(TimeEntryDeleteMutationInput data, CancellationToken ct = default)
+        {
+            return MutationAsync(data, ct);
+        }
+
         /// <param name="data">The input data for the time entry mutation.</param>
         /// <param name="ct">The <see cref="CancellationToken"/> for request cancellation.</param>
         /// <returns>A task that represents the asynchronous mutation operation. The task result contains a payload with the requested time entry fields and, when provided as input, the client mutation ID.</returns>

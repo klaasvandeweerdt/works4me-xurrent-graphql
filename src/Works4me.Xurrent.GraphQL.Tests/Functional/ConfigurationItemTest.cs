@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Linq;
 using System.Threading.Tasks;
 using Works4me.Xurrent.GraphQL.Mutations;
 using Works4me.Xurrent.GraphQL.Tests.Extensions;
@@ -60,9 +59,7 @@ namespace Works4me.Xurrent.GraphQL.Tests.Functional
 
             ReadOnlyDataCollection<ConfigurationItem> cis = await _client.GetAsync(ciQuery, TestContext.Current.CancellationToken);
 
-            Assert.Single(cis);
-
-            ConfigurationItem ci = cis.First();
+            ConfigurationItem ci = Assert.Single(cis);
 
             CiStatus newStatus = ci.Status switch
             {
@@ -92,9 +89,7 @@ namespace Works4me.Xurrent.GraphQL.Tests.Functional
 
             ReadOnlyDataCollection<ConfigurationItem> cis = await _client.GetAsync(ciQuery, TestContext.Current.CancellationToken);
 
-            Assert.Single(cis);
-
-            ConfigurationItem ci = cis.First();
+            ConfigurationItem ci = Assert.Single(cis);
 
             CiStatus newStatus = ci.Status switch
             {

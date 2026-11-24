@@ -20,6 +20,12 @@ namespace Works4me.Xurrent.GraphQL
         public Account? Account { get; internal set; }
 
         /// <summary>
+        /// UI extension that the products in this category get for their configuration items. When it changes, the products that use it change with it.
+        /// </summary>
+        [XurrentField("ciUiExtension")]
+        public UiExtension? CiUiExtension { get; internal set; }
+
+        /// <summary>
         /// The date and time at which the record was created.
         /// </summary>
         [XurrentField("createdAt")]
@@ -75,10 +81,22 @@ namespace Works4me.Xurrent.GraphQL
         public long? ReviewEndOfSupportDays { get; internal set; }
 
         /// <summary>
+        /// Request template used to create a request straight away when a lifecycle review is flagged for the end-of-support date. Empty when the review waits in the Lifecycle Reviews queue.
+        /// </summary>
+        [XurrentField("reviewEndOfSupportTemplate")]
+        public RequestTemplate? ReviewEndOfSupportTemplate { get; internal set; }
+
+        /// <summary>
         /// Number of days after a CI's in-use-since date after which a lifecycle review is flagged. Leave empty to disable this review.
         /// </summary>
         [XurrentField("reviewInUseSinceDays")]
         public long? ReviewInUseSinceDays { get; internal set; }
+
+        /// <summary>
+        /// Request template used to create a request straight away when a lifecycle review is flagged for the in-use-since date. Empty when the review waits in the Lifecycle Reviews queue.
+        /// </summary>
+        [XurrentField("reviewInUseSinceTemplate")]
+        public RequestTemplate? ReviewInUseSinceTemplate { get; internal set; }
 
         /// <summary>
         /// Number of days since a CI was last seen after which a lifecycle review is flagged. Leave empty to disable this review.
@@ -87,16 +105,34 @@ namespace Works4me.Xurrent.GraphQL
         public long? ReviewLastSeenDays { get; internal set; }
 
         /// <summary>
+        /// Request template used to create a request straight away when a lifecycle review is flagged for the last-seen date. Empty when the review waits in the Lifecycle Reviews queue.
+        /// </summary>
+        [XurrentField("reviewLastSeenTemplate")]
+        public RequestTemplate? ReviewLastSeenTemplate { get; internal set; }
+
+        /// <summary>
         /// Number of days before a CI's license-expiry date after which a lifecycle review is flagged. Leave empty to disable this review.
         /// </summary>
         [XurrentField("reviewLicenseExpiryDays")]
         public long? ReviewLicenseExpiryDays { get; internal set; }
 
         /// <summary>
+        /// Request template used to create a request straight away when a lifecycle review is flagged for the license-expiry date. Empty when the review waits in the Lifecycle Reviews queue.
+        /// </summary>
+        [XurrentField("reviewLicenseExpiryTemplate")]
+        public RequestTemplate? ReviewLicenseExpiryTemplate { get; internal set; }
+
+        /// <summary>
         /// Number of days before a CI's warranty-expiry date after which a lifecycle review is flagged. Leave empty to disable this review.
         /// </summary>
         [XurrentField("reviewWarrantyExpiryDays")]
         public long? ReviewWarrantyExpiryDays { get; internal set; }
+
+        /// <summary>
+        /// Request template used to create a request straight away when a lifecycle review is flagged for the warranty-expiry date. Empty when the review waits in the Lifecycle Reviews queue.
+        /// </summary>
+        [XurrentField("reviewWarrantyExpiryTemplate")]
+        public RequestTemplate? ReviewWarrantyExpiryTemplate { get; internal set; }
 
         /// <summary>
         /// Used to select a set of rules that are to be applied to the products to which the product category is related, as well as the configuration items that are related to those products. The selected rule set dictates which fields are available for these product and configuration items.

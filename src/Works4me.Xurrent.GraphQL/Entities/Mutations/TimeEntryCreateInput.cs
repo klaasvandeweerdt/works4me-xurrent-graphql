@@ -28,6 +28,7 @@ namespace Works4me.Xurrent.GraphQL.Mutations
         private DateTime? _startedAt;
         private string? _teamId;
         private string? _timeAllocationId;
+        private string? _assignmentId;
         private long _timeSpent;
 
         /// <summary>
@@ -95,7 +96,7 @@ namespace Works4me.Xurrent.GraphQL.Mutations
         }
 
         /// <summary>
-        /// Automatically checked after the time entry has been deleted. The data of a deleted time entry that is older than 3 months can no longer be retrieved.
+        /// Deprecated, this input is ignored. Use <c>timeEntryDelete</c> to delete a time entry.
         /// </summary>
         [XurrentField("deleted")]
         public bool? Deleted
@@ -192,6 +193,16 @@ namespace Works4me.Xurrent.GraphQL.Mutations
         {
             get => _timeAllocationId;
             set => _timeAllocationId = Set("timeAllocationId", value);
+        }
+
+        /// <summary>
+        /// Identifier of the request, problem, task or project task on which the time was spent. Exactly one of <c>assignmentId</c> and <c>timeAllocationId</c> must be provided.
+        /// </summary>
+        [XurrentField("assignmentId")]
+        public string? AssignmentId
+        {
+            get => _assignmentId;
+            set => _assignmentId = Set("assignmentId", value);
         }
 
         /// <summary>

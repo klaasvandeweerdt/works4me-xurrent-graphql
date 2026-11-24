@@ -55,39 +55,7 @@ namespace Works4me.Xurrent.GraphQL.Serialization
         /// <returns>A new <see cref="JsonSerializerOptions"/> instance with all settings and converters from the source.</returns>
         private static JsonSerializerOptions CloneOptions(JsonSerializerOptions source)
         {
-            JsonSerializerOptions options = new()
-            {
-                AllowTrailingCommas = source.AllowTrailingCommas,
-                DefaultBufferSize = source.DefaultBufferSize,
-                DefaultIgnoreCondition = source.DefaultIgnoreCondition,
-                DictionaryKeyPolicy = source.DictionaryKeyPolicy,
-                Encoder = source.Encoder,
-                IgnoreReadOnlyFields = source.IgnoreReadOnlyFields,
-                IgnoreReadOnlyProperties = source.IgnoreReadOnlyProperties,
-                IncludeFields = source.IncludeFields,
-                MaxDepth = source.MaxDepth,
-                NumberHandling = source.NumberHandling,
-                PropertyNameCaseInsensitive = source.PropertyNameCaseInsensitive,
-                PropertyNamingPolicy = source.PropertyNamingPolicy,
-                ReadCommentHandling = source.ReadCommentHandling,
-                ReferenceHandler = source.ReferenceHandler,
-#if (NET8_0_OR_GREATER)
-                TypeInfoResolver = source.TypeInfoResolver,
-                UnmappedMemberHandling = source.UnmappedMemberHandling,
-#endif
-                UnknownTypeHandling = source.UnknownTypeHandling,
-                WriteIndented = source.WriteIndented,
-#if (NET9_0_OR_GREATER)
-                IndentCharacter = source.IndentCharacter,
-                IndentSize = source.IndentSize,
-                NewLine = source.NewLine
-#endif
-            };
-
-            foreach (JsonConverter converter in source.Converters)
-                options.Converters.Add(converter);
-
-            return options;
+            return new JsonSerializerOptions(source);
         }
     }
 }

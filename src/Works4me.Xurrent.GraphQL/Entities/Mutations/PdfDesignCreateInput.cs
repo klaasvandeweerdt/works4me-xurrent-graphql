@@ -11,12 +11,12 @@ namespace Works4me.Xurrent.GraphQL.Mutations
         private string? _clientMutationId;
         private string? _source;
         private string? _sourceID;
-        private PdfDesignCategory? _category;
         private string? _description;
         private Collection<AttachmentInput>? _descriptionAttachments;
         private bool? _disabled;
         private string? _html;
         private string? _css;
+        private PdfDesignCategory _category;
         private string _name;
 
         /// <summary>
@@ -47,16 +47,6 @@ namespace Works4me.Xurrent.GraphQL.Mutations
         {
             get => _sourceID;
             set => _sourceID = Set("sourceID", value);
-        }
-
-        /// <summary>
-        /// Category of the design.
-        /// </summary>
-        [XurrentField("category")]
-        public PdfDesignCategory? Category
-        {
-            get => _category;
-            set => _category = Set("category", value);
         }
 
         /// <summary>
@@ -110,6 +100,16 @@ namespace Works4me.Xurrent.GraphQL.Mutations
         }
 
         /// <summary>
+        /// Category of the design.
+        /// </summary>
+        [XurrentField("category")]
+        public PdfDesignCategory Category
+        {
+            get => _category;
+            set => _category = Set("category", value);
+        }
+
+        /// <summary>
         /// Name of the design.
         /// </summary>
         [XurrentField("name")]
@@ -124,14 +124,16 @@ namespace Works4me.Xurrent.GraphQL.Mutations
         /// </summary>
         public PdfDesignCreateInput()
         {
+            _category = default;
             _name = string.Empty;
         }
 
         /// <summary>
         /// Initializes a new instance of the <see cref="PdfDesignCreateInput"/> class.
         /// </summary>
-        public PdfDesignCreateInput(string name)
+        public PdfDesignCreateInput(PdfDesignCategory category, string name)
         {
+            _category = Set("category", category);
             _name = Set("name", name);
         }
     }

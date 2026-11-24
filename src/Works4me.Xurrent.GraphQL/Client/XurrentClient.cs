@@ -260,7 +260,7 @@ namespace Works4me.Xurrent.GraphQL
             where TEntity : IDataItem, new()
         {
             ReadOnlyDataCollection<TEntity> result = await GetAsync<TEntity>(accountId, query, 1, 1, ct).ConfigureAwait(false);
-            return result.FirstOrDefault();
+            return result.Count == 1 ? result[0] : default;
         }
 
         /// <summary>

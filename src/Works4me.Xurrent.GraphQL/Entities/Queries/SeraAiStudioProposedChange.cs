@@ -37,6 +37,12 @@ namespace Works4me.Xurrent.GraphQL
         public string? Proposed { get; internal set; }
 
         /// <summary>
+        /// How the finding is treated. <c>advisory</c>: the agent can follow the passage but end users are likely to get a worse experience; a replacement is always proposed and the suggestion may be refused. <c>hard</c>: the agent cannot execute the passage, or it breaches a permission, privacy or safety boundary; no replacement is proposed and the instructions cannot be saved until the passage changes.
+        /// </summary>
+        [XurrentField("severity")]
+        public string? Severity { get; internal set; }
+
+        /// <summary>
         /// <br>Returns a key used internally for merging paged or partial data responses within a <see cref="DataCollection{T}"/>.</br>
         /// <br>This key is not guaranteed to be unique outside the context of merging and should not be relied upon as a business identifier.</br>
         /// </summary>
