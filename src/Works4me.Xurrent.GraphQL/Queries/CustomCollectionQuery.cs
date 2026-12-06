@@ -6,7 +6,7 @@ namespace Works4me.Xurrent.GraphQL
     /// <summary>
     /// The <see cref="CustomCollection"/> query class.
     /// </summary>
-    public class CustomCollectionQuery : Query<CustomCollection, CustomCollectionQuery, DefaultView, CustomCollectionField, CustomCollectionFilterField, DefaultOrderField>
+    public class CustomCollectionQuery : Query<CustomCollection, CustomCollectionQuery, CustomCollectionView, CustomCollectionField, CustomCollectionFilterField, DefaultOrderField>
     {
         /// <summary>
         /// Initialize a new <see cref="CustomCollectionQuery"/> instance.

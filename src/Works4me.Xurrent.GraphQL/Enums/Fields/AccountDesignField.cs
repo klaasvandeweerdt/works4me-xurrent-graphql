@@ -14,6 +14,12 @@ namespace Works4me.Xurrent.GraphQL
         Account,
 
         /// <summary>
+        /// The color palette field.
+        /// </summary>
+        [XurrentEnum("colorPalette")]
+        ColorPalette,
+
+        /// <summary>
         /// The created at field.
         /// </summary>
         [XurrentEnum("createdAt")]
@@ -24,6 +30,12 @@ namespace Works4me.Xurrent.GraphQL
         /// </summary>
         [XurrentEnum("description")]
         Description,
+
+        /// <summary>
+        /// The favicon uri field.
+        /// </summary>
+        [XurrentEnum("faviconUri")]
+        FaviconUri,
 
         /// <summary>
         /// The id field.
@@ -38,6 +50,36 @@ namespace Works4me.Xurrent.GraphQL
         LogoUri,
 
         /// <summary>
+        /// The picture uri field.
+        /// </summary>
+        [XurrentEnum("pictureUri")]
+        PictureUri,
+
+        /// <summary>
+        /// The sign in background color field.
+        /// </summary>
+        [XurrentEnum("signInBackgroundColor")]
+        SignInBackgroundColor,
+
+        /// <summary>
+        /// The sign in button color field.
+        /// </summary>
+        [XurrentEnum("signInButtonColor")]
+        SignInButtonColor,
+
+        /// <summary>
+        /// The sign in button text color field.
+        /// </summary>
+        [XurrentEnum("signInButtonTextColor")]
+        SignInButtonTextColor,
+
+        /// <summary>
+        /// The sign in footer text color field.
+        /// </summary>
+        [XurrentEnum("signInFooterTextColor")]
+        SignInFooterTextColor,
+
+        /// <summary>
         /// The title field.
         /// </summary>
         [XurrentEnum("title")]
@@ -47,6 +89,12 @@ namespace Works4me.Xurrent.GraphQL
         /// The updated at field.
         /// </summary>
         [XurrentEnum("updatedAt")]
-        UpdatedAt
+        UpdatedAt,
+
+        /// <summary>
+        /// The website url field.
+        /// </summary>
+        [XurrentEnum("websiteUrl")]
+        WebsiteUrl
     }
 }

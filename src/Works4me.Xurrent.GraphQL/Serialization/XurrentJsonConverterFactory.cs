@@ -53,6 +53,9 @@ namespace Works4me.Xurrent.GraphQL.Serialization
         /// <returns><c>true</c> if a converter can be created for <paramref name="typeToConvert"/>; otherwise, <c>false</c>.</returns>
         public override bool CanConvert(Type typeToConvert)
         {
+            if (typeToConvert.ContainsGenericParameters)
+                return false;
+
             if (typeToConvert == typeof(BigInteger) || typeToConvert == typeof(BigInteger?))
                 return true;
 
@@ -96,6 +99,9 @@ namespace Works4me.Xurrent.GraphQL.Serialization
         /// <exception cref="InvalidOperationException">Thrown if the factory cannot create a converter for the given type.</exception>
         public override JsonConverter CreateConverter(Type typeToConvert, JsonSerializerOptions options)
         {
+            if (typeToConvert.ContainsGenericParameters)
+                throw new InvalidOperationException($"{nameof(XurrentJsonConverterFactory)} cannot create a converter for {typeToConvert}.");
+
             if (typeToConvert == typeof(BigInteger))
                 return new BigIntConverter();
 
@@ -143,7 +149,7 @@ namespace Works4me.Xurrent.GraphQL.Serialization
                 }
             }
 
-            if (typeToConvert.IsInterface && _interfaceTypeMappings.Count > 0 && typeToConvert.GetCustomAttribute<XurrentInterfaceAttribute>(inherit: false) is not null)
+            if (typeToConvert.IsInterface && typeToConvert.GetCustomAttribute<XurrentInterfaceAttribute>(inherit: false) is not null)
             {
                 Type convType = typeof(XurrentInterfaceConverter<>).MakeGenericType(typeToConvert);
                 return (JsonConverter)Activator.CreateInstance(convType, _interfaceTypeMappings, options)!;

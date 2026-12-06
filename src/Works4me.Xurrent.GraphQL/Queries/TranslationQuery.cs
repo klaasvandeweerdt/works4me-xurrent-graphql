@@ -44,6 +44,7 @@ namespace Works4me.Xurrent.GraphQL
         /// <param name="requestTemplateQuery">The request template query.</param>
         /// <param name="rfcTypeQuery">The rfc type query.</param>
         /// <param name="riskSeverityQuery">The risk severity query.</param>
+        /// <param name="selfServiceDesignQuery">The self service design query.</param>
         /// <param name="serviceQuery">The service query.</param>
         /// <param name="serviceCategoryQuery">The service category query.</param>
         /// <param name="serviceInstanceQuery">The service instance query.</param>
@@ -70,6 +71,7 @@ namespace Works4me.Xurrent.GraphQL
             RequestTemplateQuery? requestTemplateQuery = null,
             RfcTypeQuery? rfcTypeQuery = null,
             RiskSeverityQuery? riskSeverityQuery = null,
+            SelfServiceDesignQuery? selfServiceDesignQuery = null,
             ServiceQuery? serviceQuery = null,
             ServiceCategoryQuery? serviceCategoryQuery = null,
             ServiceInstanceQuery? serviceInstanceQuery = null,
@@ -95,6 +97,7 @@ namespace Works4me.Xurrent.GraphQL
             query = query.SelectOnType("owner", requestTemplateQuery ?? new(), false);
             query = query.SelectOnType("owner", rfcTypeQuery ?? new(), false);
             query = query.SelectOnType("owner", riskSeverityQuery ?? new(), false);
+            query = query.SelectOnType("owner", selfServiceDesignQuery ?? new(), false);
             query = query.SelectOnType("owner", serviceQuery ?? new(), false);
             query = query.SelectOnType("owner", serviceCategoryQuery ?? new(), false);
             query = query.SelectOnType("owner", serviceInstanceQuery ?? new(), false);
@@ -283,6 +286,21 @@ namespace Works4me.Xurrent.GraphQL
         /// <param name="query">The owner query.</param>
         /// <returns>The same <see cref="TranslationQuery"/>, updated to include the "Owner" sub-query.</returns>
         public TranslationQuery SelectOwner(RiskSeverityQuery query)
+        {
+            if (query is null)
+                throw new ArgumentNullException(nameof(query));
+
+            return SelectOnType("owner", query, false);
+        }
+
+        /// <summary>
+        /// The record from which the translation is obtained.<br />
+        /// Use this method along with other <c>SelectOwner()</c> calls to cast different object types.<br />
+        /// If a specific type is not queried via <c>SelectOwner()</c>, it defaults to a <c>null</c> value.<br />
+        /// </summary>
+        /// <param name="query">The owner query.</param>
+        /// <returns>The same <see cref="TranslationQuery"/>, updated to include the "Owner" sub-query.</returns>
+        public TranslationQuery SelectOwner(SelfServiceDesignQuery query)
         {
             if (query is null)
                 throw new ArgumentNullException(nameof(query));

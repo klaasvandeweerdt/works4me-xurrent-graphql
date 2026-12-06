@@ -33,6 +33,9 @@ namespace Works4me.Xurrent.GraphQL
         /// A new instance of the respective query type is created when the parameter is not provided or <c>null</c>.<br />
         /// </summary>
         /// <param name="configurationItemQuery">The configuration item query.</param>
+        /// <param name="configurationItemDriveQuery">The configuration item drive query.</param>
+        /// <param name="configurationItemMemoryModuleQuery">The configuration item memory module query.</param>
+        /// <param name="configurationItemNetworkInterfaceQuery">The configuration item network interface query.</param>
         /// <param name="personQuery">The person query.</param>
         /// <param name="problemQuery">The problem query.</param>
         /// <param name="problemTaskQuery">The problem task query.</param>
@@ -49,6 +52,9 @@ namespace Works4me.Xurrent.GraphQL
         /// <returns>The same <see cref="TrashQuery"/>, updated to include the sub-queries.</returns>
         public TrashQuery SelectTrashedAll(
             ConfigurationItemQuery? configurationItemQuery = null,
+            ConfigurationItemDriveQuery? configurationItemDriveQuery = null,
+            ConfigurationItemMemoryModuleQuery? configurationItemMemoryModuleQuery = null,
+            ConfigurationItemNetworkInterfaceQuery? configurationItemNetworkInterfaceQuery = null,
             PersonQuery? personQuery = null,
             ProblemQuery? problemQuery = null,
             ProblemTaskQuery? problemTaskQuery = null,
@@ -64,6 +70,9 @@ namespace Works4me.Xurrent.GraphQL
             WorkflowQuery? workflowQuery = null)
         {
             TrashQuery query = SelectOnType("trashed", configurationItemQuery ?? new(), false);
+            query = query.SelectOnType("trashed", configurationItemDriveQuery ?? new(), false);
+            query = query.SelectOnType("trashed", configurationItemMemoryModuleQuery ?? new(), false);
+            query = query.SelectOnType("trashed", configurationItemNetworkInterfaceQuery ?? new(), false);
             query = query.SelectOnType("trashed", personQuery ?? new(), false);
             query = query.SelectOnType("trashed", problemQuery ?? new(), false);
             query = query.SelectOnType("trashed", problemTaskQuery ?? new(), false);
@@ -88,6 +97,51 @@ namespace Works4me.Xurrent.GraphQL
         /// <param name="query">The trashed query.</param>
         /// <returns>The same <see cref="TrashQuery"/>, updated to include the "Trashed" sub-query.</returns>
         public TrashQuery SelectTrashed(ConfigurationItemQuery query)
+        {
+            if (query is null)
+                throw new ArgumentNullException(nameof(query));
+
+            return SelectOnType("trashed", query, false);
+        }
+
+        /// <summary>
+        /// The trashed record, e.g. Request.<br />
+        /// Use this method along with other <c>SelectTrashed()</c> calls to cast different object types.<br />
+        /// If a specific type is not queried via <c>SelectTrashed()</c>, it defaults to a <c>null</c> value.<br />
+        /// </summary>
+        /// <param name="query">The trashed query.</param>
+        /// <returns>The same <see cref="TrashQuery"/>, updated to include the "Trashed" sub-query.</returns>
+        public TrashQuery SelectTrashed(ConfigurationItemDriveQuery query)
+        {
+            if (query is null)
+                throw new ArgumentNullException(nameof(query));
+
+            return SelectOnType("trashed", query, false);
+        }
+
+        /// <summary>
+        /// The trashed record, e.g. Request.<br />
+        /// Use this method along with other <c>SelectTrashed()</c> calls to cast different object types.<br />
+        /// If a specific type is not queried via <c>SelectTrashed()</c>, it defaults to a <c>null</c> value.<br />
+        /// </summary>
+        /// <param name="query">The trashed query.</param>
+        /// <returns>The same <see cref="TrashQuery"/>, updated to include the "Trashed" sub-query.</returns>
+        public TrashQuery SelectTrashed(ConfigurationItemMemoryModuleQuery query)
+        {
+            if (query is null)
+                throw new ArgumentNullException(nameof(query));
+
+            return SelectOnType("trashed", query, false);
+        }
+
+        /// <summary>
+        /// The trashed record, e.g. Request.<br />
+        /// Use this method along with other <c>SelectTrashed()</c> calls to cast different object types.<br />
+        /// If a specific type is not queried via <c>SelectTrashed()</c>, it defaults to a <c>null</c> value.<br />
+        /// </summary>
+        /// <param name="query">The trashed query.</param>
+        /// <returns>The same <see cref="TrashQuery"/>, updated to include the "Trashed" sub-query.</returns>
+        public TrashQuery SelectTrashed(ConfigurationItemNetworkInterfaceQuery query)
         {
             if (query is null)
                 throw new ArgumentNullException(nameof(query));

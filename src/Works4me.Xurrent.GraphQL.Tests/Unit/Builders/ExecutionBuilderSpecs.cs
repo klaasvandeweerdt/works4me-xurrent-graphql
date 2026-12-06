@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using Works4me.Xurrent.GraphQL.Builders;
 using Works4me.Xurrent.GraphQL.Mutations;
 using Xunit;
@@ -25,6 +25,82 @@ namespace Works4me.Xurrent.GraphQL.Tests.Unit.Builders
         }
 
         [Fact]
+        public void Validate_ConnectionDepth_WithInterfaceConnection()
+        {
+            AgileBoardQuery query = new AgileBoardQuery()
+                .SelectColumns(new AgileBoardColumnQuery()
+                    .SelectItems(new ProblemQuery()));
+            ExecutionBuilder builder = new(query, 100);
+
+            Assert.Equal(3, builder.GetMaximumConnectionDepth());
+        }
+
+        [Fact]
+        public void Validate_UpdateCursors_WithConnectionInOnTypeBranch()
+        {
+            AgileBoardQuery query = new AgileBoardQuery()
+                .ItemsPerRequest(1)
+                .SelectColumns(new AgileBoardColumnQuery()
+                    .ItemsPerRequest(1)
+                    .SelectItems(new ProblemQuery()
+                        .ItemsPerRequest(1)
+                        .SelectRequests(new RequestQuery().Select(RequestField.Id))));
+            ExecutionBuilder builder = new(query, 100);
+
+            PagedResponse<Request> requests = new()
+            {
+                PageInfo = new PageInfo { EndCursor = "requests-cursor", HasNextPage = true }
+            };
+            requests.Data.Add(new Request { Id = "request-id" });
+
+            PagedResponse<IAgileBoardItem> items = new();
+            items.Data.Add(new Problem { Id = "problem-id", RequestsCollection = requests });
+
+            PagedResponse<AgileBoardColumn> columns = new();
+            columns.Data.Add(new AgileBoardColumn { Id = "column-id", ItemsCollection = items });
+
+            PagedResponse<AgileBoard> data = new();
+            data.Data.Add(new AgileBoard { Id = "board-id", ColumnsCollection = columns });
+
+            Assert.Equal(3, builder.UpdateCursors("agileBoards", data));
+
+            string graphQLQuery = builder.GetGraphQLQuery();
+            Assert.Contains("requests(first:100 after: \"requests-cursor\")", graphQLQuery);
+            Assert.DoesNotContain("subject", graphQLQuery);
+
+            requests.PageInfo.HasNextPage = false;
+            Assert.Null(builder.UpdateCursors("agileBoards", data));
+            Assert.DoesNotContain("after: \"requests-cursor\"", builder.GetGraphQLQuery());
+        }
+
+        [Fact]
+        public void Validate_GraphQLQuery_AllowsExactly500000Nodes()
+        {
+            RequestQuery query = new RequestQuery()
+                .ItemsPerRequest(100)
+                .SelectConfigurationItems(new ConfigurationItemQuery()
+                    .ItemsPerRequest(100)
+                    .SelectCiRelations(new ConfigurationItemRelationQuery().ItemsPerRequest(48)))
+                .SelectAffectedSlas(new AffectedSlaQuery().ItemsPerRequest(99));
+            ExecutionBuilder builder = new(query, 100);
+
+            Assert.NotEmpty(builder.GetGraphQLQuery());
+        }
+
+        [Fact]
+        public void Validate_GraphQLQuery_RejectsMoreThan500000Nodes()
+        {
+            AgileBoardQuery query = new AgileBoardQuery()
+                .SelectColumns(new AgileBoardColumnQuery()
+                    .SelectItems(new ProblemQuery()));
+            ExecutionBuilder builder = new(query, 100);
+
+            XurrentQueryException exception = Assert.Throws<XurrentQueryException>(() => builder.GetGraphQLQuery());
+
+            Assert.Contains("500,000 total nodes", exception.Message);
+        }
+
+        [Fact]
         public void Validate_GraphQLQuery_OnConnection()
         {
             PersonQuery query = new PersonQuery()
@@ -46,6 +122,22 @@ namespace Works4me.Xurrent.GraphQL.Tests.Unit.Builders
         }
 
         [Fact]
+        public void Validate_InterfaceMappings_WithNestedOnTypeBranch()
+        {
+            AgileBoardQuery query = new AgileBoardQuery()
+                .SelectColumns(new AgileBoardColumnQuery()
+                    .SelectItems(new ProblemQuery()
+                        .SelectAgileBoardColumn(new AgileBoardColumnQuery()
+                            .SelectItems(new RequestQuery().Select(RequestField.Id)))));
+            ExecutionBuilder builder = new(query, 100);
+
+            Dictionary<string, System.Type> interfaceMappings = builder.GetInterfaceMappings();
+
+            Assert.Equal(typeof(Problem), interfaceMappings["Problem"]);
+            Assert.Equal(typeof(Request), interfaceMappings["Request"]);
+        }
+
+        [Fact]
         public void Validate_GraphQLQuery_WithInterfaceProperties()
         {
             TrashQuery query = new TrashQuery()
@@ -54,6 +146,19 @@ namespace Works4me.Xurrent.GraphQL.Tests.Unit.Builders
             ExecutionBuilder builder = new(query, 100);
 
             Assert.Equal("query {trash(first:100){nodes{id trashed {__typename ... on Person {id} ... on ConfigurationItem {id}}} pageInfo{endCursor hasNextPage}}}", builder.GetGraphQLQuery());
+        }
+
+        [Fact]
+        public void Validate_GraphQLQuery_OnInterfaceConnection_IncludesPageInfo()
+        {
+            AgileBoardQuery query = new AgileBoardQuery()
+                .SelectColumns(new AgileBoardColumnQuery()
+                    .SelectItems(new ProblemQuery().ItemsPerRequest(1).Select(ProblemField.Id)));
+            ExecutionBuilder builder = new(query, 100);
+
+            Assert.Equal(
+                "query {agileBoards(first:100){nodes{id name columns(first:100){nodes{id name items(first:1) {nodes {__typename ... on Problem {id}} pageInfo{endCursor hasNextPage}}} pageInfo{endCursor hasNextPage}}} pageInfo{endCursor hasNextPage}}}",
+                builder.GetGraphQLQuery());
         }
 
         [Fact]
@@ -76,6 +181,28 @@ namespace Works4me.Xurrent.GraphQL.Tests.Unit.Builders
             ExecutionBuilder builder = new(query, 100);
 
             Assert.Equal("query {people(first:100 filter:{name:{values:[\"Howard\",\"Tanner\"]}}){nodes{id} pageInfo{endCursor hasNextPage}}}", builder.GetGraphQLQuery());
+        }
+
+        [Fact]
+        public void Validate_GraphQLQuery_WithWherePresentStatement()
+        {
+            PersonQuery query = new PersonQuery()
+                .Where(PersonFilterField.Name, FilterOperator.Present)
+                .Select(PersonField.Id);
+            ExecutionBuilder builder = new(query, 100);
+
+            Assert.Equal("query {people(first:100 filter:{name:{negate:true values:[null]}}){nodes{id} pageInfo{endCursor hasNextPage}}}", builder.GetGraphQLQuery());
+        }
+
+        [Fact]
+        public void Validate_GraphQLQuery_WithWhereEmptyStatement()
+        {
+            PersonQuery query = new PersonQuery()
+                .Where(PersonFilterField.Name, FilterOperator.Empty)
+                .Select(PersonField.Id);
+            ExecutionBuilder builder = new(query, 100);
+
+            Assert.Equal("query {people(first:100 filter:{name:{values:[null]}}){nodes{id} pageInfo{endCursor hasNextPage}}}", builder.GetGraphQLQuery());
         }
 
         [Fact]

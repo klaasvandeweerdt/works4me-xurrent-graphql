@@ -37,6 +37,8 @@ namespace Works4me.Xurrent.GraphQL
             if (stream is null)
                 throw new ArgumentNullException(nameof(stream));
 
+            long? streamStartPosition = stream.CanSeek ? stream.Position : null;
+
             using (MultipartFormDataContent content = new())
             {
                 content.Add(new StringContent(type), "type");
@@ -71,7 +73,13 @@ namespace Works4me.Xurrent.GraphQL
                         {
                             token.UpdateRetryAfter(responseMessage.Headers);
                             if (allowRetry)
+                            {
+                                if (!streamStartPosition.HasValue)
+                                    throw new XurrentExecutionException("Cannot retry an import from a non-seekable stream.");
+
+                                stream.Position = streamStartPosition.Value;
                                 return await StartImportAsync(accountId, stream, type, filename, false, ct).ConfigureAwait(false);
+                            }
                         }
 
                         token.UpdateLimitsFromHeaders(responseMessage.Headers);

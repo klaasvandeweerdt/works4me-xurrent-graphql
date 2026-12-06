@@ -50,6 +50,18 @@ namespace Works4me.Xurrent.GraphQL
         AutoAssign,
 
         /// <summary>
+        /// The cab approval field.
+        /// </summary>
+        [XurrentEnum("cabApproval")]
+        CabApproval,
+
+        /// <summary>
+        /// The cab review field.
+        /// </summary>
+        [XurrentEnum("cabReview")]
+        CabReview,
+
+        /// <summary>
         /// The category field.
         /// </summary>
         [XurrentEnum("category")]

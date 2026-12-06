@@ -64,6 +64,33 @@ namespace Works4me.Xurrent.GraphQL.Tests.Unit.Utilities
         }
 
         [Fact]
+        public async Task WaitForToken_RechecksRetryAfter_WhenSetDuringWindowWait()
+        {
+            AuthenticationToken token = new($"my-token#{Guid.NewGuid():N}");
+            RateLimiter rateLimiter = RateLimiter.Instance;
+
+            for (int i = 0; i < 19; i++)
+                await rateLimiter.WaitForToken(token, TestContext.Current.CancellationToken);
+
+            using CancellationTokenSource cts = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+            Task waitTask = rateLimiter.WaitForToken(token, cts.Token);
+            await Task.Delay(TimeSpan.FromMilliseconds(100), TestContext.Current.CancellationToken);
+            token.UpdateRetryAfter(30);
+
+            try
+            {
+                await Task.Delay(TimeSpan.FromSeconds(3), TestContext.Current.CancellationToken);
+                Assert.False(waitTask.IsCompleted, "The wait should observe RetryAfter updated while it was waiting for a rate-limit permit.");
+            }
+            finally
+            {
+                cts.Cancel();
+            }
+
+            await Assert.ThrowsAsync<OperationCanceledException>(() => waitTask);
+        }
+
+        [Fact]
         public async Task WaitForToken_RespectsCancellation_WhenRetryAfterIsSet()
         {
             AuthenticationToken token = new("my-token#3");

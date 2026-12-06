@@ -70,6 +70,18 @@ namespace Works4me.Xurrent.GraphQL
         public ReadOnlyDataCollection<AutomationRule>? AutomationRules { get => AutomationRulesCollection?.Data is null ? null : new ReadOnlyDataCollection<AutomationRule>(AutomationRulesCollection.Data); }
 
         /// <summary>
+        /// Whether an open task that is created based on the template means that its workflow waits for a decision of the change advisory board. Can only be set on an approval task template, and only by an account administrator.
+        /// </summary>
+        [XurrentField("cabApproval")]
+        public bool? CabApproval { get; internal set; }
+
+        /// <summary>
+        /// Whether an open task that is created based on the template brings its emergency workflow to the change advisory board for review once the workflow is implemented. Can only be set on a risk and impact task template, and only by an account administrator.
+        /// </summary>
+        [XurrentField("cabReview")]
+        public bool? CabReview { get; internal set; }
+
+        /// <summary>
         /// The category that needs to be selected in the Category field of a new task when it is being created based on the template.
         /// </summary>
         [XurrentField("category")]

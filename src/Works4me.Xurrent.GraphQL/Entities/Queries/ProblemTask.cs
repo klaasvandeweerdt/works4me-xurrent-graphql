@@ -11,7 +11,7 @@ namespace Works4me.Xurrent.GraphQL
     /// </summary>
     [DebuggerDisplay("{Id}")]
     [XurrentEntity("ProblemTask")]
-    public sealed class ProblemTask : IDataItem, IHasLifeCycleState, INode, IRecord
+    public sealed class ProblemTask : IDataItem, IHasLifeCycleState, IHasNotes, INode, IRecord
     {
         /// <summary>
         /// The account this record belongs to.
@@ -91,6 +91,13 @@ namespace Works4me.Xurrent.GraphQL
         /// </summary>
         [XurrentField("member")]
         public Person? Member { get; internal set; }
+
+        [XurrentField("notes")]
+        internal PagedResponse<Note>? NotesCollection { get; set; }
+        /// <summary>
+        /// Notes of the record.
+        /// </summary>
+        public ReadOnlyDataCollection<Note>? Notes { get => NotesCollection?.Data is null ? null : new ReadOnlyDataCollection<Note>(NotesCollection.Data); }
 
         /// <summary>
         /// The position of the problem task within the list of tasks of the problem. Writing a position moves the task and renumbers the other tasks.
@@ -177,6 +184,7 @@ namespace Works4me.Xurrent.GraphQL
             if (data is ProblemTask problemTask)
             {
                 InstructionsAttachmentsCollection?.Data?.AddRange(problemTask.InstructionsAttachments);
+                NotesCollection?.Data?.AddRange(problemTask.Notes);
             }
         }
 
@@ -189,6 +197,10 @@ namespace Works4me.Xurrent.GraphQL
         {
             if (InstructionsAttachmentsCollection is not null)
                 foreach (ExecutionPageInfo pageInfo in InstructionsAttachmentsCollection.GetPageInfo("instructionsAttachments", depth))
+                    yield return pageInfo;
+
+            if (NotesCollection is not null)
+                foreach (ExecutionPageInfo pageInfo in NotesCollection.GetPageInfo("notes", depth))
                     yield return pageInfo;
         }
     }

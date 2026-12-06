@@ -33,6 +33,9 @@ namespace Works4me.Xurrent.GraphQL
         /// A new instance of the respective query type is created when the parameter is not provided or <c>null</c>.<br />
         /// </summary>
         /// <param name="configurationItemQuery">The configuration item query.</param>
+        /// <param name="configurationItemDriveQuery">The configuration item drive query.</param>
+        /// <param name="configurationItemMemoryModuleQuery">The configuration item memory module query.</param>
+        /// <param name="configurationItemNetworkInterfaceQuery">The configuration item network interface query.</param>
         /// <param name="personQuery">The person query.</param>
         /// <param name="problemQuery">The problem query.</param>
         /// <param name="problemTaskQuery">The problem task query.</param>
@@ -49,6 +52,9 @@ namespace Works4me.Xurrent.GraphQL
         /// <returns>The same <see cref="ArchiveQuery"/>, updated to include the sub-queries.</returns>
         public ArchiveQuery SelectArchivedAll(
             ConfigurationItemQuery? configurationItemQuery = null,
+            ConfigurationItemDriveQuery? configurationItemDriveQuery = null,
+            ConfigurationItemMemoryModuleQuery? configurationItemMemoryModuleQuery = null,
+            ConfigurationItemNetworkInterfaceQuery? configurationItemNetworkInterfaceQuery = null,
             PersonQuery? personQuery = null,
             ProblemQuery? problemQuery = null,
             ProblemTaskQuery? problemTaskQuery = null,
@@ -64,6 +70,9 @@ namespace Works4me.Xurrent.GraphQL
             WorkflowQuery? workflowQuery = null)
         {
             ArchiveQuery query = SelectOnType("archived", configurationItemQuery ?? new(), false);
+            query = query.SelectOnType("archived", configurationItemDriveQuery ?? new(), false);
+            query = query.SelectOnType("archived", configurationItemMemoryModuleQuery ?? new(), false);
+            query = query.SelectOnType("archived", configurationItemNetworkInterfaceQuery ?? new(), false);
             query = query.SelectOnType("archived", personQuery ?? new(), false);
             query = query.SelectOnType("archived", problemQuery ?? new(), false);
             query = query.SelectOnType("archived", problemTaskQuery ?? new(), false);
@@ -88,6 +97,51 @@ namespace Works4me.Xurrent.GraphQL
         /// <param name="query">The archived query.</param>
         /// <returns>The same <see cref="ArchiveQuery"/>, updated to include the "Archived" sub-query.</returns>
         public ArchiveQuery SelectArchived(ConfigurationItemQuery query)
+        {
+            if (query is null)
+                throw new ArgumentNullException(nameof(query));
+
+            return SelectOnType("archived", query, false);
+        }
+
+        /// <summary>
+        /// The archived record.<br />
+        /// Use this method along with other <c>SelectArchived()</c> calls to cast different object types.<br />
+        /// If a specific type is not queried via <c>SelectArchived()</c>, it defaults to a <c>null</c> value.<br />
+        /// </summary>
+        /// <param name="query">The archived query.</param>
+        /// <returns>The same <see cref="ArchiveQuery"/>, updated to include the "Archived" sub-query.</returns>
+        public ArchiveQuery SelectArchived(ConfigurationItemDriveQuery query)
+        {
+            if (query is null)
+                throw new ArgumentNullException(nameof(query));
+
+            return SelectOnType("archived", query, false);
+        }
+
+        /// <summary>
+        /// The archived record.<br />
+        /// Use this method along with other <c>SelectArchived()</c> calls to cast different object types.<br />
+        /// If a specific type is not queried via <c>SelectArchived()</c>, it defaults to a <c>null</c> value.<br />
+        /// </summary>
+        /// <param name="query">The archived query.</param>
+        /// <returns>The same <see cref="ArchiveQuery"/>, updated to include the "Archived" sub-query.</returns>
+        public ArchiveQuery SelectArchived(ConfigurationItemMemoryModuleQuery query)
+        {
+            if (query is null)
+                throw new ArgumentNullException(nameof(query));
+
+            return SelectOnType("archived", query, false);
+        }
+
+        /// <summary>
+        /// The archived record.<br />
+        /// Use this method along with other <c>SelectArchived()</c> calls to cast different object types.<br />
+        /// If a specific type is not queried via <c>SelectArchived()</c>, it defaults to a <c>null</c> value.<br />
+        /// </summary>
+        /// <param name="query">The archived query.</param>
+        /// <returns>The same <see cref="ArchiveQuery"/>, updated to include the "Archived" sub-query.</returns>
+        public ArchiveQuery SelectArchived(ConfigurationItemNetworkInterfaceQuery query)
         {
             if (query is null)
                 throw new ArgumentNullException(nameof(query));

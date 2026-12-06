@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -14,6 +14,7 @@ namespace Works4me.Xurrent.GraphQL.Builders
     {
         private readonly ExecutionNode _root;
         private readonly IMutation? _mutation;
+        private const int MaximumRequestedNodeCount = 500_000;
 
         /// <summary>
         /// Initializes a new <see cref="ExecutionBuilder"/> for the specified query and default item limit per request.
@@ -69,6 +70,13 @@ namespace Works4me.Xurrent.GraphQL.Builders
 
             foreach (ExecutionNode onQuery in node.OnTypeQueries)
             {
+                if (onQuery.IsConnection)
+                {
+                    int currentDepth = onQuery.Depth;
+                    if (currentDepth > maxDepth)
+                        maxDepth = currentDepth;
+                }
+
                 int childMaxDepth = GetMaximumConnectionDepth(onQuery, maxDepth);
                 if (childMaxDepth > maxDepth)
                     maxDepth = childMaxDepth;
@@ -84,23 +92,113 @@ namespace Works4me.Xurrent.GraphQL.Builders
         /// <returns>A <see cref="string"/> containing the GraphQL query or mutation.</returns>
         public string GetGraphQLQuery()
         {
+            int requestedNodeCount = GetRequestedNodeCount(_root, 1, _root.Id is null);
+
+            if (requestedNodeCount > MaximumRequestedNodeCount)
+                throw new XurrentQueryException("The query exceeds the Xurrent GraphQL limit of 500,000 total nodes.");
+
             StringBuilder builder = new();
             if (_mutation is null)
             {
                 builder.Append("query {");
-                builder.Append(GetGraphQLQuery(_root, 0, false));
+                AppendGraphQLQuery(builder, _root, 0, false);
                 builder.Append('}');
             }
             else
             {
                 builder.Append($"mutation($input: {_mutation.DataTypeName}) ");
                 builder.Append($"{{{_mutation.Name}(input: $input) ");
-                builder.Append(GetGraphQLQuery(_root, 0, false).Trim());
+                int queryStart = builder.Length;
+                AppendGraphQLQuery(builder, _root, 0, false);
+
+                int trimmedStart = queryStart;
+                int trimmedEnd = builder.Length;
+                while (trimmedStart < trimmedEnd && char.IsWhiteSpace(builder[trimmedStart]))
+                    trimmedStart++;
+
+                while (trimmedEnd > trimmedStart && char.IsWhiteSpace(builder[trimmedEnd - 1]))
+                    trimmedEnd--;
+
+                if (trimmedEnd < builder.Length)
+                    builder.Remove(trimmedEnd, builder.Length - trimmedEnd);
+
+                if (trimmedStart > queryStart)
+                    builder.Remove(queryStart, trimmedStart - queryStart);
+
                 builder.Append('}');
             }
             return builder.ToString();
         }
 
+        /// <summary>
+        /// Calculates the total number of nodes requested by the execution tree, stopping at one above the service limit.
+        /// </summary>
+        /// <param name="node">The execution node to count.</param>
+        /// <param name="parentNodeCount">The number of parent nodes for this node.</param>
+        /// <param name="countCurrentConnection">True to count this node when it represents a connection; otherwise, false.</param>
+        /// <returns>The total requested node count, capped at one above the maximum.</returns>
+        private static int GetRequestedNodeCount(ExecutionNode node, int parentNodeCount, bool countCurrentConnection = true)
+        {
+            int totalNodeCount = 0;
+            int currentNodeCount = parentNodeCount;
+
+            if (countCurrentConnection && node.IsConnection)
+            {
+                currentNodeCount = MultiplyRequestedNodeCounts(parentNodeCount, node.ItemsPerRequest ?? 1);
+                totalNodeCount = currentNodeCount;
+            }
+
+            foreach (ExecutionNode query in node.Queries)
+            {
+                totalNodeCount = AddRequestedNodeCounts(totalNodeCount, GetRequestedNodeCount(query, currentNodeCount));
+            }
+
+            if (node.OnTypeQueries.Count > 0)
+            {
+                ExecutionNode firstOnTypeQuery = node.OnTypeQueries[0];
+                if (firstOnTypeQuery.IsConnection)
+                {
+                    int onTypeNodeCount = MultiplyRequestedNodeCounts(currentNodeCount, firstOnTypeQuery.ItemsPerRequest ?? 1);
+                    totalNodeCount = AddRequestedNodeCounts(totalNodeCount, onTypeNodeCount);
+
+                    foreach (ExecutionNode onTypeQuery in node.OnTypeQueries)
+                    {
+                        totalNodeCount = AddRequestedNodeCounts(totalNodeCount, GetRequestedNodeCount(onTypeQuery, onTypeNodeCount, false));
+                    }
+                }
+                else
+                {
+                    foreach (ExecutionNode onTypeQuery in node.OnTypeQueries)
+                    {
+                        totalNodeCount = AddRequestedNodeCounts(totalNodeCount, GetRequestedNodeCount(onTypeQuery, currentNodeCount));
+                    }
+                }
+            }
+
+            return totalNodeCount;
+        }
+
+        /// <summary>
+        /// Adds requested node counts while capping the result at one above the service limit.
+        /// </summary>
+        /// <param name="currentNodeCount">The accumulated node count.</param>
+        /// <param name="additionalNodeCount">The count to add.</param>
+        /// <returns>The sum, capped at one above the maximum.</returns>
+        private static int AddRequestedNodeCounts(int currentNodeCount, int additionalNodeCount)
+        {
+            return (int)Math.Min(MaximumRequestedNodeCount + 1L, (long)currentNodeCount + additionalNodeCount);
+        }
+
+        /// <summary>
+        /// Multiplies a parent node count by a connection page size while capping the result at one above the service limit.
+        /// </summary>
+        /// <param name="parentNodeCount">The number of parent nodes.</param>
+        /// <param name="itemsPerRequest">The number of nodes requested for each parent.</param>
+        /// <returns>The product, capped at one above the maximum.</returns>
+        private static int MultiplyRequestedNodeCounts(int parentNodeCount, int itemsPerRequest)
+        {
+            return (int)Math.Min(MaximumRequestedNodeCount + 1L, (long)parentNodeCount * itemsPerRequest);
+        }
         /// <summary>
         /// Gets the name of the root response object for the query or mutation.
         /// </summary>
@@ -138,47 +236,37 @@ namespace Works4me.Xurrent.GraphQL.Builders
         private static void CollectInterfaceMappings(ExecutionNode node, Dictionary<string, Type> result)
         {
             foreach (ExecutionNode onTypeNode in node.OnTypeQueries)
+            {
                 result.TryAdd(onTypeNode.DataTypeName, onTypeNode.DataType);
+                CollectInterfaceMappings(onTypeNode, result);
+            }
 
             foreach (ExecutionNode query in node.Queries)
                 CollectInterfaceMappings(query, result);
         }
 
         /// <summary>
-        /// Builds the GraphQL query string for the specified execution node.
+        /// Appends the GraphQL query for the specified execution node.
         /// </summary>
+        /// <param name="builder">The builder receiving the serialized query.</param>
         /// <param name="node">The execution node to serialize.</param>
         /// <param name="depth">The current depth in the tree.</param>
-        /// <param name="returnSelectionOnly">True to return only the selection set (without wrapper fields).</param>
-        /// <returns>A <see cref="string"/> representing the GraphQL query for this node.</returns>
-        private static string GetGraphQLQuery(ExecutionNode node, int depth, bool returnSelectionOnly)
+        /// <param name="returnSelectionOnly">True to append only the selection set without wrapper fields.</param>
+        private static void AppendGraphQLQuery(StringBuilder builder, ExecutionNode node, int depth, bool returnSelectionOnly)
         {
-            IEnumerable<string> selectedFields = node.Fields
-                .Where(f => f.IsSelected)
-                .Select(f => f.Name);
-
-            if (node.IdOnly)
-            {
-                IEnumerable<string> idOnlyFields = node.Fields
-                    .Where(f => string.Equals(f.Name, "id", StringComparison.Ordinal))
-                    .Select(f => f.Name);
-
-                if (idOnlyFields.Any())
-                    selectedFields = idOnlyFields;
-            }
-
-            string fields = string.Join(" ", selectedFields);
-            string children = string.Join(" ", node.Queries.Select(c => GetGraphQLQuery(c, depth + 1, false)));
-            string onTypeChilderen = GetOnTypeGraphQLQuery(node.OnTypeQueries, depth + 1);
-            string selection = string.Join(" ", new[] { fields, children, onTypeChilderen }.Where(s => !string.IsNullOrEmpty(s)));
-
             if (returnSelectionOnly)
             {
-                return selection;
+                AppendSelection(builder, node, depth);
             }
             else if (node.Id is not null)
             {
-                return $"node(id: {JsonSerializer.Serialize(node.Id)}) {{... on {node.DataTypeName} {{{selection}}}}}";
+                builder.Append("node(id: ");
+                builder.Append(JsonSerializer.Serialize(node.Id));
+                builder.Append(") {... on ");
+                builder.Append(node.DataTypeName);
+                builder.Append(" {");
+                AppendSelection(builder, node, depth);
+                builder.Append("}}");
             }
             else if (node.IsConnection)
             {
@@ -188,31 +276,138 @@ namespace Works4me.Xurrent.GraphQL.Builders
                     + (node.OrderBy is string orderBy && node.SortOrder is string sortOrder ? $" order: {{field:{orderBy} direction:{sortOrder} }}": "")
                     + (depth == 0 && node.Filters.Count > 0 ? " " + GetFilter(node) : "");
 
-                return $"{node.Name}({parameters}){{nodes{{{selection}}} pageInfo{{endCursor hasNextPage}}}}";
+                builder.Append(node.Name);
+                builder.Append('(');
+                builder.Append(parameters);
+                builder.Append("){nodes{");
+                AppendSelection(builder, node, depth);
+                builder.Append("} pageInfo{endCursor hasNextPage}}");
             }
-            return $"{node.Name} {{{selection}}}";
+            else
+            {
+                builder.Append(node.Name);
+                builder.Append(" {");
+                AppendSelection(builder, node, depth);
+                builder.Append('}');
+            }
         }
 
         /// <summary>
-        /// Builds the "on-type" selection set string for interface and union fields.
+        /// Appends the fields and child selections for the specified execution node.
         /// </summary>
+        /// <param name="builder">The builder receiving the selection.</param>
+        /// <param name="node">The execution node whose selection is appended.</param>
+        /// <param name="depth">The current depth in the tree.</param>
+        private static void AppendSelection(StringBuilder builder, ExecutionNode node, int depth)
+        {
+            bool hasSelection = AppendFields(builder, node);
+
+            foreach (ExecutionNode child in node.Queries)
+            {
+                if (hasSelection)
+                    builder.Append(' ');
+
+                AppendGraphQLQuery(builder, child, depth + 1, false);
+                hasSelection = true;
+            }
+
+            if (node.OnTypeQueries.Count > 0)
+            {
+                if (hasSelection)
+                    builder.Append(' ');
+
+                AppendOnTypeGraphQLQuery(builder, node.OnTypeQueries, depth + 1);
+            }
+        }
+
+        /// <summary>
+        /// Appends the selected field names for the specified execution node.
+        /// </summary>
+        /// <param name="builder">The builder receiving the field names.</param>
+        /// <param name="node">The execution node whose fields are appended.</param>
+        /// <returns>True if any field names were appended; otherwise, false.</returns>
+        private static bool AppendFields(StringBuilder builder, ExecutionNode node)
+        {
+            int startLength = builder.Length;
+            bool appendIdOnly = false;
+            if (node.IdOnly)
+            {
+                foreach (ExecutionNodeField field in node.Fields)
+                {
+                    if (string.Equals(field.Name, "id", StringComparison.Ordinal))
+                    {
+                        appendIdOnly = true;
+                        break;
+                    }
+                }
+            }
+
+            bool hasField = false;
+            foreach (ExecutionNodeField field in node.Fields)
+            {
+                if (appendIdOnly ? !string.Equals(field.Name, "id", StringComparison.Ordinal) : !field.IsSelected)
+                    continue;
+
+                if (hasField)
+                    builder.Append(' ');
+
+                builder.Append(field.Name);
+                hasField = true;
+            }
+
+            return builder.Length > startLength;
+        }
+
+        /// <summary>
+        /// Appends the "on-type" selection set for interface and union fields.
+        /// </summary>
+        /// <param name="builder">The builder receiving the selection set.</param>
         /// <param name="onTypeQueries">The list of on-type child queries.</param>
         /// <param name="depth">The current depth in the tree.</param>
-        /// <returns>A <see cref="string"/> containing the on-type GraphQL selection set.</returns>
-        private static string GetOnTypeGraphQLQuery(List<ExecutionNode> onTypeQueries, int depth)
+        private static void AppendOnTypeGraphQLQuery(StringBuilder builder, List<ExecutionNode> onTypeQueries, int depth)
         {
-            if (onTypeQueries.FirstOrDefault() is ExecutionNode node)
+            if (onTypeQueries.Count > 0)
             {
+                ExecutionNode node = onTypeQueries[0];
                 if (node.IsConnection)
                 {
-                    return $"{node.Name}(first:{node.ItemsPerRequest}) {{nodes {{__typename {string.Join(" ", onTypeQueries.Select(c => $"... on {c.DataTypeName} {{{GetGraphQLQuery(c, depth + 1, true)}}}"))}}}}}";
+                    builder.Append(node.Name);
+                    builder.Append("(first:");
+                    builder.Append(node.ItemsPerRequest);
+                    builder.Append(") {nodes {__typename ");
+                    AppendOnTypeSelections(builder, onTypeQueries, depth + 1);
+                    builder.Append("} pageInfo{endCursor hasNextPage}}");
                 }
                 else
                 {
-                    return $"{node.Name} {{__typename {string.Join(" ", onTypeQueries.Select(c => $"... on {c.DataTypeName} {{{GetGraphQLQuery(c, depth + 1, true)}}}"))}}}";
+                    builder.Append(node.Name);
+                    builder.Append(" {__typename ");
+                    AppendOnTypeSelections(builder, onTypeQueries, depth + 1);
+                    builder.Append('}');
                 }
             }
-            return string.Empty;
+        }
+
+        /// <summary>
+        /// Appends type-conditioned selections for an interface or union field.
+        /// </summary>
+        /// <param name="builder">The builder receiving the selections.</param>
+        /// <param name="onTypeQueries">The list of on-type child queries.</param>
+        /// <param name="depth">The current depth in the tree.</param>
+        private static void AppendOnTypeSelections(StringBuilder builder, List<ExecutionNode> onTypeQueries, int depth)
+        {
+            for (int i = 0; i < onTypeQueries.Count; i++)
+            {
+                if (i > 0)
+                    builder.Append(' ');
+
+                ExecutionNode query = onTypeQueries[i];
+                builder.Append("... on ");
+                builder.Append(query.DataTypeName);
+                builder.Append(" {");
+                AppendGraphQLQuery(builder, query, depth, true);
+                builder.Append('}');
+            }
         }
 
         /// <summary>
@@ -299,6 +494,7 @@ namespace Works4me.Xurrent.GraphQL.Builders
                         $"Unsupported string filter operator for '{filter.Name}', " +
                         $"use {nameof(FilterOperator.Equals)} with a single value.");
                 }
+
                 return $"{filter.FieldName}:{serializedValues[0]}";
             }
 
@@ -311,10 +507,10 @@ namespace Works4me.Xurrent.GraphQL.Builders
                     return $"{filter.FieldName}:{{negate:true values:[{string.Join(",", serializedValues)}]}}";
 
                 case FilterOperator.Present:
-                    return $"{filter.FieldName}:{{negate:true values:[]}}";
+                    return $"{filter.FieldName}:{{negate:true values:[null]}}";
 
                 case FilterOperator.Empty:
-                    return $"{filter.FieldName}:{{values:[]}}";
+                    return $"{filter.FieldName}:{{values:[null]}}";
 
                 default:
                     throw new XurrentQueryException(
@@ -438,6 +634,7 @@ namespace Works4me.Xurrent.GraphQL.Builders
             if (count == 1)
             {
                 string single = serializedValues[0];
+
                 switch (filter.Operator)
                 {
                     case FilterOperator.LessThan:
@@ -455,6 +652,7 @@ namespace Works4me.Xurrent.GraphQL.Builders
             {
                 string first = serializedValues[0];
                 string second = serializedValues[1];
+
                 switch (filter.Operator)
                 {
                     case FilterOperator.GreaterThanAndLessThan:
@@ -543,6 +741,16 @@ namespace Works4me.Xurrent.GraphQL.Builders
                         EndCursor = pi.EndCursor,
                         HasNextPage = true
                     };
+
+                    foreach (ExecutionNode child in node.Queries)
+                    {
+                        ClearAll(child);
+                    }
+
+                    foreach (ExecutionNode child in node.OnTypeQueries)
+                    {
+                        ClearAll(child);
+                    }
                 }
             }
 
@@ -566,6 +774,11 @@ namespace Works4me.Xurrent.GraphQL.Builders
             {
                 ClearAll(child);
             }
+
+            foreach (ExecutionNode child in node.OnTypeQueries)
+            {
+                ClearAll(child);
+            }
         }
 
         /// <summary>
@@ -578,8 +791,13 @@ namespace Works4me.Xurrent.GraphQL.Builders
             node.IdOnly = node.IsConnection && typeof(INode).IsAssignableFrom(node.DataType) && node.Depth < targetDepth;
 
             foreach (ExecutionNode child in node.Queries)
-            { 
-                MarkIdOnly(child, targetDepth); 
+            {
+                MarkIdOnly(child, targetDepth);
+            }
+
+            foreach (ExecutionNode child in node.OnTypeQueries)
+            {
+                MarkIdOnly(child, targetDepth);
             }
         }
 
@@ -598,6 +816,15 @@ namespace Works4me.Xurrent.GraphQL.Builders
             foreach (ExecutionNode child in node.Queries)
             {
                 ExecutionNode? found = TryFindNode(child, name, depth);
+
+                if (found is not null)
+                    return found;
+            }
+
+            foreach (ExecutionNode child in node.OnTypeQueries)
+            {
+                ExecutionNode? found = TryFindNode(child, name, depth);
+
                 if (found is not null)
                     return found;
             }

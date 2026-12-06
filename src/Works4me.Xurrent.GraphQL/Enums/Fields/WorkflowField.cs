@@ -98,6 +98,18 @@ namespace Works4me.Xurrent.GraphQL
         PlannedEffort,
 
         /// <summary>
+        /// The planned end at field.
+        /// </summary>
+        [XurrentEnum("plannedEndAt")]
+        PlannedEndAt,
+
+        /// <summary>
+        /// The planned start at field.
+        /// </summary>
+        [XurrentEnum("plannedStartAt")]
+        PlannedStartAt,
+
+        /// <summary>
         /// The prevent request completion field.
         /// </summary>
         [XurrentEnum("preventRequestCompletion")]

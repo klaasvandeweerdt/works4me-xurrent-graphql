@@ -22,6 +22,8 @@ namespace Works4me.Xurrent.GraphQL.Mutations
         private WorkflowJustification? _justification;
         private string? _managerId;
         private string? _note;
+        private DateTime? _plannedEndAt;
+        private DateTime? _plannedStartAt;
         private string? _projectId;
         private string? _releaseId;
         private string? _serviceId;
@@ -144,6 +146,26 @@ namespace Works4me.Xurrent.GraphQL.Mutations
         {
             get => _note;
             set => _note = Set("note", value);
+        }
+
+        /// <summary>
+        /// The date and time at which the implementation of the workflow is planned to end. When both are set, it must be later than <c>plannedStartAt</c>. It is used for planning only and does not affect the tasks of the workflow.
+        /// </summary>
+        [XurrentField("plannedEndAt")]
+        public DateTime? PlannedEndAt
+        {
+            get => _plannedEndAt;
+            set => _plannedEndAt = Set("plannedEndAt", value);
+        }
+
+        /// <summary>
+        /// The date and time at which the implementation of the workflow is planned to start. It is used for planning only and does not affect the tasks of the workflow. Use <c>startAt</c> to hold back the first tasks.
+        /// </summary>
+        [XurrentField("plannedStartAt")]
+        public DateTime? PlannedStartAt
+        {
+            get => _plannedStartAt;
+            set => _plannedStartAt = Set("plannedStartAt", value);
         }
 
         /// <summary>

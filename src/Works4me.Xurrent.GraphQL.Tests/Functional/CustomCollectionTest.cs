@@ -13,7 +13,7 @@ namespace Works4me.Xurrent.GraphQL.Tests.Functional
         public async Task Get()
         {
             ReadOnlyDataCollection<CustomCollection> customCollections = await _client.GetAsync(new CustomCollectionQuery()
-                .View(DefaultView.None)
+                .View(CustomCollectionView.CurrentAccount)
                 .SelectAll()
                 .SelectCollectionElements(new CustomCollectionElementQuery()
                     .SelectAll())

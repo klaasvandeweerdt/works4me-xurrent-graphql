@@ -16,6 +16,10 @@ namespace Works4me.Xurrent.GraphQL.Mutations
         private string _sourceID;
         private string _name;
         private DiscoveredCiRelationInput? _ciRelations;
+        private Collection<DiscoveredNetworkInterfaceInput>? _networkInterfaces;
+        private Collection<DiscoveredNetworkInterfaceLinkInput>? _networkInterfaceLinks;
+        private Collection<DiscoveredDriveInput>? _drives;
+        private Collection<DiscoveredMemoryModuleInput>? _memoryModules;
         private string? _service;
         private string? _locationHint;
         private CiStatus? _status;
@@ -108,6 +112,46 @@ namespace Works4me.Xurrent.GraphQL.Mutations
         {
             get => _ciRelations;
             set => _ciRelations = Set("ciRelations", value);
+        }
+
+        /// <summary>
+        /// Network interfaces present on this configuration item. Reconciled by (ci_id, if_index); interfaces from the same source not in this scan are archived.
+        /// </summary>
+        [XurrentField("networkInterfaces")]
+        public Collection<DiscoveredNetworkInterfaceInput>? NetworkInterfaces
+        {
+            get => _networkInterfaces;
+            set => _networkInterfaces = Set("networkInterfaces", value);
+        }
+
+        /// <summary>
+        /// LLDP/CDP topology links from this configuration item to interfaces on other configuration items in this batch. Cross-account links are allowed.
+        /// </summary>
+        [XurrentField("networkInterfaceLinks")]
+        public Collection<DiscoveredNetworkInterfaceLinkInput>? NetworkInterfaceLinks
+        {
+            get => _networkInterfaceLinks;
+            set => _networkInterfaceLinks = Set("networkInterfaceLinks", value);
+        }
+
+        /// <summary>
+        /// Physical drives present on this configuration item. Reconciled by (ci_id, serial_number); drives from the same source not in this scan are archived.
+        /// </summary>
+        [XurrentField("drives")]
+        public Collection<DiscoveredDriveInput>? Drives
+        {
+            get => _drives;
+            set => _drives = Set("drives", value);
+        }
+
+        /// <summary>
+        /// Memory modules on this configuration item, matched by slot and bank, else serial number, else sourceID; entries with none of these merge into one (soldered memory). Fields an entry leaves out are kept, unless its serial or part number shows another module in the slot; an empty list or null archives the source modules not in it.
+        /// </summary>
+        [XurrentField("memoryModules")]
+        public Collection<DiscoveredMemoryModuleInput>? MemoryModules
+        {
+            get => _memoryModules;
+            set => _memoryModules = Set("memoryModules", value);
         }
 
         /// <summary>

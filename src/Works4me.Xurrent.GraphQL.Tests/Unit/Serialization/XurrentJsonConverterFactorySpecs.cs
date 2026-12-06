@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Works4me.Xurrent.GraphQL.Attributes;
 using Works4me.Xurrent.GraphQL.Serialization;
 using Xunit;
 
@@ -43,6 +44,7 @@ namespace Works4me.Xurrent.GraphQL.Tests.Unit.Serialization
             XurrentJsonConverterFactory factory = new();
 
             Assert.True(factory.CanConvert(typeof(INode)));
+            Assert.IsType<XurrentInterfaceConverter<INode>>(factory.CreateConverter(typeof(INode), new JsonSerializerOptions()));
         }
 
         [Fact]
@@ -60,6 +62,15 @@ namespace Works4me.Xurrent.GraphQL.Tests.Unit.Serialization
 
             Assert.False(factory.CanConvert(typeof(string)));
             Assert.False(factory.CanConvert(typeof(int)));
+        }
+
+        [Fact]
+        public void CanConvert_ReturnsFalse_ForOpenGenericTypes()
+        {
+            XurrentJsonConverterFactory factory = new();
+
+            Assert.False(factory.CanConvert(typeof(MockGenericEntity<>)));
+            Assert.Throws<InvalidOperationException>(() => factory.CreateConverter(typeof(MockGenericEntity<>), new JsonSerializerOptions()));
         }
 
         [Fact]
@@ -106,6 +117,11 @@ namespace Works4me.Xurrent.GraphQL.Tests.Unit.Serialization
                 factory.CreateConverter(typeof(string), new JsonSerializerOptions()));
 
             Assert.Contains("violates the constraint", ex.Message);
+        }
+        private sealed class MockGenericEntity<T>
+        {
+            [XurrentField("value")]
+            public T Value { get; set; } = default!;
         }
     }
 }

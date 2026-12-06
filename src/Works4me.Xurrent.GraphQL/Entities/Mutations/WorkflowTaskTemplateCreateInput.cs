@@ -18,6 +18,8 @@ namespace Works4me.Xurrent.GraphQL.Mutations
         private bool? _assignToRequesterManager;
         private bool? _assignToServiceOwner;
         private bool? _autoAssign;
+        private bool? _cabApproval;
+        private bool? _cabReview;
         private bool? _copyNotesToWorkflow;
         private bool? _copyNotesToRequest;
         private bool? _disabled;
@@ -146,6 +148,26 @@ namespace Works4me.Xurrent.GraphQL.Mutations
         {
             get => _autoAssign;
             set => _autoAssign = Set("autoAssign", value);
+        }
+
+        /// <summary>
+        /// Whether an open task that is created based on the template means that its workflow waits for a decision of the change advisory board. Can only be set on an approval task template, and only by an account administrator.
+        /// </summary>
+        [XurrentField("cabApproval")]
+        public bool? CabApproval
+        {
+            get => _cabApproval;
+            set => _cabApproval = Set("cabApproval", value);
+        }
+
+        /// <summary>
+        /// Whether an open task that is created based on the template brings its emergency workflow to the change advisory board for review once the workflow is implemented. Can only be set on a risk and impact task template, and only by an account administrator.
+        /// </summary>
+        [XurrentField("cabReview")]
+        public bool? CabReview
+        {
+            get => _cabReview;
+            set => _cabReview = Set("cabReview", value);
         }
 
         /// <summary>

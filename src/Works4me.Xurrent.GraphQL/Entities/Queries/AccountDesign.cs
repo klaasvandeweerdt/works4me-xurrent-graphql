@@ -20,6 +20,12 @@ namespace Works4me.Xurrent.GraphQL
         public Account? Account { get; internal set; }
 
         /// <summary>
+        /// The color palette that the reports and dashboards of the account use, unless a dashboard selects a color palette of its own.
+        /// </summary>
+        [XurrentField("colorPalette")]
+        public ColorPalette? ColorPalette { get; internal set; }
+
+        /// <summary>
         /// The date and time at which the record was created.
         /// </summary>
         [XurrentField("createdAt")]
@@ -32,6 +38,12 @@ namespace Works4me.Xurrent.GraphQL
         public string? Description { get; internal set; }
 
         /// <summary>
+        /// The hyperlink to the image file for the favicon of the account.
+        /// </summary>
+        [XurrentField("faviconUri")]
+        public Uri? FaviconUri { get; internal set; }
+
+        /// <summary>
         /// Unique identifier of the record.
         /// </summary>
         [XurrentField("id", IsDefaultQueryProperty = true)]
@@ -42,6 +54,36 @@ namespace Works4me.Xurrent.GraphQL
         /// </summary>
         [XurrentField("logoUri")]
         public Uri? LogoUri { get; internal set; }
+
+        /// <summary>
+        /// The hyperlink to the image file for the picture that is displayed when this account can be selected for a new request.
+        /// </summary>
+        [XurrentField("pictureUri")]
+        public Uri? PictureUri { get; internal set; }
+
+        /// <summary>
+        /// Background color of the sign-in page. Applied only on domains the account owns.
+        /// </summary>
+        [XurrentField("signInBackgroundColor")]
+        public string? SignInBackgroundColor { get; internal set; }
+
+        /// <summary>
+        /// Button color of the sign-in page. Applied only on domains the account owns.
+        /// </summary>
+        [XurrentField("signInButtonColor")]
+        public string? SignInButtonColor { get; internal set; }
+
+        /// <summary>
+        /// Button text color of the sign-in page. Applied only on domains the account owns.
+        /// </summary>
+        [XurrentField("signInButtonTextColor")]
+        public string? SignInButtonTextColor { get; internal set; }
+
+        /// <summary>
+        /// Footer text color of the sign-in page. Applied only on domains the account owns.
+        /// </summary>
+        [XurrentField("signInFooterTextColor")]
+        public string? SignInFooterTextColor { get; internal set; }
 
         /// <summary>
         /// The title that is displayed when this account can be selected for a new request.
@@ -61,6 +103,12 @@ namespace Works4me.Xurrent.GraphQL
         /// </summary>
         [XurrentField("updatedAt")]
         public DateTime? UpdatedAt { get; internal set; }
+
+        /// <summary>
+        /// The link target of the logo on the sign-in page.
+        /// </summary>
+        [XurrentField("websiteUrl")]
+        public Uri? WebsiteUrl { get; internal set; }
 
         /// <summary>
         /// <br>Returns a key used internally for merging paged or partial data responses within a <see cref="DataCollection{T}"/>.</br>

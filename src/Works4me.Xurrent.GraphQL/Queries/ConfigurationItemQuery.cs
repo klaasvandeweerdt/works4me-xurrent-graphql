@@ -81,6 +81,19 @@ namespace Works4me.Xurrent.GraphQL
         }
 
         /// <summary>
+        /// Physical drives discovered on this configuration item.
+        /// </summary>
+        /// <param name="query">The drives query.</param>
+        /// <returns>The same <see cref="ConfigurationItemQuery"/>, updated to include the "Drives" sub-query.</returns>
+        public ConfigurationItemQuery SelectDrives(ConfigurationItemDriveQuery query)
+        {
+            if (query is null)
+                throw new ArgumentNullException(nameof(query));
+
+            return Select("drives", query, true);
+        }
+
+        /// <summary>
         /// The internal organization which budget is used to pay for the configuration item. If the CI is leased or rented, the organization that pays the lease or rent is selected in this field. When creating a new CI and a value is not specified for this field, it is set to the financial owner of the CI's product.
         /// </summary>
         /// <param name="query">The financial owner query.</param>
@@ -117,6 +130,32 @@ namespace Works4me.Xurrent.GraphQL
                 throw new ArgumentNullException(nameof(query));
 
             return Select("licensedSites", query, true);
+        }
+
+        /// <summary>
+        /// Memory modules discovered on this configuration item.
+        /// </summary>
+        /// <param name="query">The memory modules query.</param>
+        /// <returns>The same <see cref="ConfigurationItemQuery"/>, updated to include the "MemoryModules" sub-query.</returns>
+        public ConfigurationItemQuery SelectMemoryModules(ConfigurationItemMemoryModuleQuery query)
+        {
+            if (query is null)
+                throw new ArgumentNullException(nameof(query));
+
+            return Select("memoryModules", query, true);
+        }
+
+        /// <summary>
+        /// Network interfaces discovered on this configuration item.
+        /// </summary>
+        /// <param name="query">The network interfaces query.</param>
+        /// <returns>The same <see cref="ConfigurationItemQuery"/>, updated to include the "NetworkInterfaces" sub-query.</returns>
+        public ConfigurationItemQuery SelectNetworkInterfaces(ConfigurationItemNetworkInterfaceQuery query)
+        {
+            if (query is null)
+                throw new ArgumentNullException(nameof(query));
+
+            return Select("networkInterfaces", query, true);
         }
 
         /// <summary>

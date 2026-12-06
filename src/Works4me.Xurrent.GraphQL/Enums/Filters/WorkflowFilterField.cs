@@ -104,6 +104,18 @@ namespace Works4me.Xurrent.GraphQL
         Phase,
 
         /// <summary>
+        /// Planned end in supplied range.
+        /// </summary>
+        [XurrentEnum("plannedEndAt")]
+        PlannedEndAt,
+
+        /// <summary>
+        /// Planned start in supplied range.
+        /// </summary>
+        [XurrentEnum("plannedStartAt")]
+        PlannedStartAt,
+
+        /// <summary>
         /// Filter on Project.
         /// </summary>
         [XurrentEnum("project")]

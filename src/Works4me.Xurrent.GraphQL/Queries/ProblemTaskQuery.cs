@@ -94,6 +94,19 @@ namespace Works4me.Xurrent.GraphQL
         }
 
         /// <summary>
+        /// Notes of the record.
+        /// </summary>
+        /// <param name="query">The notes query.</param>
+        /// <returns>The same <see cref="ProblemTaskQuery"/>, updated to include the "Notes" sub-query.</returns>
+        public ProblemTaskQuery SelectNotes(NoteQuery query)
+        {
+            if (query is null)
+                throw new ArgumentNullException(nameof(query));
+
+            return Select("notes", query, true);
+        }
+
+        /// <summary>
         /// The problem to which the problem task belongs.
         /// </summary>
         /// <param name="query">The problem query.</param>

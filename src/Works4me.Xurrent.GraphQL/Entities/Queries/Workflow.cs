@@ -143,6 +143,18 @@ namespace Works4me.Xurrent.GraphQL
         public long? PlannedEffort { get; internal set; }
 
         /// <summary>
+        /// The date and time at which the implementation of the workflow is planned to end. It is used for planning only and does not affect the tasks of the workflow.
+        /// </summary>
+        [XurrentField("plannedEndAt")]
+        public DateTime? PlannedEndAt { get; internal set; }
+
+        /// <summary>
+        /// The date and time at which the implementation of the workflow is planned to start. It is used for planning only and does not affect the tasks of the workflow. Use <c>startAt</c> to hold back the first tasks.
+        /// </summary>
+        [XurrentField("plannedStartAt")]
+        public DateTime? PlannedStartAt { get; internal set; }
+
+        /// <summary>
         /// Whether permissions to complete linked requests are restricted.
         /// </summary>
         [XurrentField("preventRequestCompletion")]

@@ -74,28 +74,30 @@ namespace Works4me.Xurrent.GraphQL.Utilities
             if (token is null)
                 throw new ArgumentNullException(nameof(token), "The authentication token cannot be null.");
 
-            DateTimeOffset now = DateTimeOffset.UtcNow;
-            TimeSpan waitTime = TimeSpan.Zero;
-
-            if (token.RetryAfter.HasValue && token.RetryAfter.Value > now)
-            {
-                waitTime = token.RetryAfter.Value - now + TimeSpan.FromSeconds(1);
-                try
-                {
-                    await Task.Delay(waitTime, cancellationToken).ConfigureAwait(false);
-                }
-                catch (TaskCanceledException)
-                {
-                    throw new OperationCanceledException("The rate limiter wait was canceled.", cancellationToken);
-                }
-            }
-
-            Queue<long> queue = _tokenRequestQueues.GetOrAdd(token.Id, _ => new Queue<long>());
+            Queue<long>? queue = null;
 
             while (true)
             {
-                long nowTicks = _stopwatch.ElapsedTicks;
-                waitTime = TimeSpan.Zero;
+                DateTimeOffset now = DateTimeOffset.UtcNow;
+                DateTimeOffset? retryAfter = token.RetryAfter;
+                if (retryAfter.HasValue && retryAfter.Value > now)
+                {
+                    TimeSpan retryWait = retryAfter.Value - now + TimeSpan.FromSeconds(1);
+                    try
+                    {
+                        await Task.Delay(retryWait, cancellationToken).ConfigureAwait(false);
+                    }
+                    catch (TaskCanceledException)
+                    {
+                        throw new OperationCanceledException("The rate limiter wait was canceled.", cancellationToken);
+                    }
+
+                    continue;
+                }
+
+                queue ??= _tokenRequestQueues.GetOrAdd(token.Id, _ => new Queue<long>());
+                long nowTicks = _stopwatch.Elapsed.Ticks;
+                TimeSpan waitTime = TimeSpan.Zero;
 
                 lock (queue)
                 {
@@ -116,20 +118,13 @@ namespace Works4me.Xurrent.GraphQL.Utilities
                 if (waitTime < _minimumWaitingTime)
                     waitTime = _minimumWaitingTime;
 
-                if (waitTime > TimeSpan.Zero)
+                try
                 {
-                    try
-                    {
-                        await Task.Delay(waitTime, cancellationToken).ConfigureAwait(false);
-                    }
-                    catch (TaskCanceledException)
-                    {
-                        throw new OperationCanceledException("The rate limiter wait was canceled.", cancellationToken);
-                    }
+                    await Task.Delay(waitTime, cancellationToken).ConfigureAwait(false);
                 }
-                else
+                catch (TaskCanceledException)
                 {
-                    await Task.Delay(_minimumWaitingTime, cancellationToken).ConfigureAwait(false);
+                    throw new OperationCanceledException("The rate limiter wait was canceled.", cancellationToken);
                 }
             }
         }

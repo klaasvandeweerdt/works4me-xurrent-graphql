@@ -133,7 +133,7 @@ namespace Works4me.Xurrent.GraphQL.Mutations
         }
 
         /// <summary>
-        /// Identifier of the request template used to create a request straight away when a lifecycle review is flagged for the end-of-support date. Leave empty to have the review wait in the Lifecycle Reviews queue.
+        /// Identifier of the request template used to create a request straight away when a lifecycle review is flagged for the end-of-support date. Leave empty to have the review wait in the Lifecycle Reviews queue. The template must have the category Incident, RFC, RFI, Other or Case, or no category in an account that uses case management.
         /// </summary>
         [XurrentField("reviewEndOfSupportTemplateId")]
         public string? ReviewEndOfSupportTemplateId
@@ -153,7 +153,7 @@ namespace Works4me.Xurrent.GraphQL.Mutations
         }
 
         /// <summary>
-        /// Identifier of the request template used to create a request straight away when a lifecycle review is flagged for the in-use-since date. Leave empty to have the review wait in the Lifecycle Reviews queue.
+        /// Identifier of the request template used to create a request straight away when a lifecycle review is flagged for the in-use-since date. Leave empty to have the review wait in the Lifecycle Reviews queue. The template must have the category Incident, RFC, RFI, Other or Case, or no category in an account that uses case management.
         /// </summary>
         [XurrentField("reviewInUseSinceTemplateId")]
         public string? ReviewInUseSinceTemplateId
@@ -173,7 +173,7 @@ namespace Works4me.Xurrent.GraphQL.Mutations
         }
 
         /// <summary>
-        /// Identifier of the request template used to create a request straight away when a lifecycle review is flagged for the last-seen date. Leave empty to have the review wait in the Lifecycle Reviews queue.
+        /// Identifier of the request template used to create a request straight away when a lifecycle review is flagged for the last-seen date. Leave empty to have the review wait in the Lifecycle Reviews queue. The template must have the category Incident, RFC, RFI, Other or Case, or no category in an account that uses case management.
         /// </summary>
         [XurrentField("reviewLastSeenTemplateId")]
         public string? ReviewLastSeenTemplateId
@@ -193,7 +193,7 @@ namespace Works4me.Xurrent.GraphQL.Mutations
         }
 
         /// <summary>
-        /// Identifier of the request template used to create a request straight away when a lifecycle review is flagged for the license-expiry date. Leave empty to have the review wait in the Lifecycle Reviews queue.
+        /// Identifier of the request template used to create a request straight away when a lifecycle review is flagged for the license-expiry date. Leave empty to have the review wait in the Lifecycle Reviews queue. The template must have the category Incident, RFC, RFI, Other or Case, or no category in an account that uses case management.
         /// </summary>
         [XurrentField("reviewLicenseExpiryTemplateId")]
         public string? ReviewLicenseExpiryTemplateId
@@ -213,7 +213,7 @@ namespace Works4me.Xurrent.GraphQL.Mutations
         }
 
         /// <summary>
-        /// Identifier of the request template used to create a request straight away when a lifecycle review is flagged for the warranty-expiry date. Leave empty to have the review wait in the Lifecycle Reviews queue.
+        /// Identifier of the request template used to create a request straight away when a lifecycle review is flagged for the warranty-expiry date. Leave empty to have the review wait in the Lifecycle Reviews queue. The template must have the category Incident, RFC, RFI, Other or Case, or no category in an account that uses case management.
         /// </summary>
         [XurrentField("reviewWarrantyExpiryTemplateId")]
         public string? ReviewWarrantyExpiryTemplateId

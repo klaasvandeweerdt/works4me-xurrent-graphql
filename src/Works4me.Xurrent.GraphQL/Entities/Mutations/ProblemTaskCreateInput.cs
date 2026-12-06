@@ -15,6 +15,7 @@ namespace Works4me.Xurrent.GraphQL.Mutations
         private string? _instructions;
         private Collection<AttachmentInput>? _instructionsAttachments;
         private string? _memberId;
+        private string? _note;
         private long? _position;
         private ProblemTaskPriority? _priority;
         private string? _problemTaskType;
@@ -83,6 +84,16 @@ namespace Works4me.Xurrent.GraphQL.Mutations
         {
             get => _memberId;
             set => _memberId = Set("memberId", value);
+        }
+
+        /// <summary>
+        /// Used to record progress, findings and other information about the work on the problem task.
+        /// </summary>
+        [XurrentField("note")]
+        public string? Note
+        {
+            get => _note;
+            set => _note = Set("note", value);
         }
 
         /// <summary>

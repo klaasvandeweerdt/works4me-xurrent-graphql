@@ -7,6 +7,25 @@ namespace Works4me.Xurrent.GraphQL
 {
     public partial class XurrentClient
     {
+        /// <param name="data">The input data for the account design mutation.</param>
+        /// <param name="ct">The <see cref="CancellationToken"/> for request cancellation.</param>
+        /// <returns>A task that represents the asynchronous mutation operation. The task result contains a payload with the requested account design fields and, when provided as input, the client mutation ID.</returns>
+        /// <exception cref="ArgumentNullException">Thrown when <paramref name="data"/> is null.</exception>
+        public Task<AccountDesignUpdatePayload> AccountDesignUpdateAsync(AccountDesignUpdateInput data, CancellationToken ct = default)
+        {
+            return MutationAsync(data, ct);
+        }
+
+        /// <param name="data">The input data for the account design mutation.</param>
+        /// <param name="query">The query specifying which fields to return in the response.</param>
+        /// <param name="ct">The <see cref="CancellationToken"/> for request cancellation.</param>
+        /// <returns>A task that represents the asynchronous mutation operation. The task result includes the client mutation ID and the requested account design fields.</returns>
+        /// <exception cref="ArgumentNullException">Thrown when <paramref name="data"/> or <paramref name="query"/> is null.</exception>
+        public Task<AccountDesignUpdatePayload> AccountDesignUpdateAsync(AccountDesignUpdateInput data, AccountDesignQuery query, CancellationToken ct = default)
+        {
+            return MutationAsync(data, query, ct);
+        }
+
         /// <param name="data">The input data for the agile board mutation.</param>
         /// <param name="ct">The <see cref="CancellationToken"/> for request cancellation.</param>
         /// <returns>A task that represents the asynchronous mutation operation. The task result contains a payload with the requested agile board fields and, when provided as input, the client mutation ID.</returns>
@@ -301,6 +320,44 @@ namespace Works4me.Xurrent.GraphQL
             return MutationAsync(data, query, ct);
         }
 
+        /// <param name="data">The input data for the ci network interface category mutation.</param>
+        /// <param name="ct">The <see cref="CancellationToken"/> for request cancellation.</param>
+        /// <returns>A task that represents the asynchronous mutation operation. The task result contains a payload with the requested ci network interface category fields and, when provided as input, the client mutation ID.</returns>
+        /// <exception cref="ArgumentNullException">Thrown when <paramref name="data"/> is null.</exception>
+        public Task<CiNetworkInterfaceCategoryCreatePayload> CiNetworkInterfaceCategoryCreateAsync(CiNetworkInterfaceCategoryCreateInput data, CancellationToken ct = default)
+        {
+            return MutationAsync(data, ct);
+        }
+
+        /// <param name="data">The input data for the ci network interface category mutation.</param>
+        /// <param name="query">The query specifying which fields to return in the response.</param>
+        /// <param name="ct">The <see cref="CancellationToken"/> for request cancellation.</param>
+        /// <returns>A task that represents the asynchronous mutation operation. The task result includes the client mutation ID and the requested ci network interface category fields.</returns>
+        /// <exception cref="ArgumentNullException">Thrown when <paramref name="data"/> or <paramref name="query"/> is null.</exception>
+        public Task<CiNetworkInterfaceCategoryCreatePayload> CiNetworkInterfaceCategoryCreateAsync(CiNetworkInterfaceCategoryCreateInput data, ConfigurationItemNetworkInterfaceCategoryQuery query, CancellationToken ct = default)
+        {
+            return MutationAsync(data, query, ct);
+        }
+
+        /// <param name="data">The input data for the ci network interface category mutation.</param>
+        /// <param name="ct">The <see cref="CancellationToken"/> for request cancellation.</param>
+        /// <returns>A task that represents the asynchronous mutation operation. The task result contains a payload with the requested ci network interface category fields and, when provided as input, the client mutation ID.</returns>
+        /// <exception cref="ArgumentNullException">Thrown when <paramref name="data"/> is null.</exception>
+        public Task<CiNetworkInterfaceCategoryUpdatePayload> CiNetworkInterfaceCategoryUpdateAsync(CiNetworkInterfaceCategoryUpdateInput data, CancellationToken ct = default)
+        {
+            return MutationAsync(data, ct);
+        }
+
+        /// <param name="data">The input data for the ci network interface category mutation.</param>
+        /// <param name="query">The query specifying which fields to return in the response.</param>
+        /// <param name="ct">The <see cref="CancellationToken"/> for request cancellation.</param>
+        /// <returns>A task that represents the asynchronous mutation operation. The task result includes the client mutation ID and the requested ci network interface category fields.</returns>
+        /// <exception cref="ArgumentNullException">Thrown when <paramref name="data"/> or <paramref name="query"/> is null.</exception>
+        public Task<CiNetworkInterfaceCategoryUpdatePayload> CiNetworkInterfaceCategoryUpdateAsync(CiNetworkInterfaceCategoryUpdateInput data, ConfigurationItemNetworkInterfaceCategoryQuery query, CancellationToken ct = default)
+        {
+            return MutationAsync(data, query, ct);
+        }
+
         /// <param name="data">The input data for the closure code mutation.</param>
         /// <param name="ct">The <see cref="CancellationToken"/> for request cancellation.</param>
         /// <returns>A task that represents the asynchronous mutation operation. The task result contains a payload with the requested closure code fields and, when provided as input, the client mutation ID.</returns>
@@ -335,6 +392,44 @@ namespace Works4me.Xurrent.GraphQL
         /// <returns>A task that represents the asynchronous mutation operation. The task result includes the client mutation ID and the requested closure code fields.</returns>
         /// <exception cref="ArgumentNullException">Thrown when <paramref name="data"/> or <paramref name="query"/> is null.</exception>
         public Task<ClosureCodeUpdatePayload> ClosureCodeUpdateAsync(ClosureCodeUpdateInput data, ClosureCodeQuery query, CancellationToken ct = default)
+        {
+            return MutationAsync(data, query, ct);
+        }
+
+        /// <param name="data">The input data for the color palette mutation.</param>
+        /// <param name="ct">The <see cref="CancellationToken"/> for request cancellation.</param>
+        /// <returns>A task that represents the asynchronous mutation operation. The task result contains a payload with the requested color palette fields and, when provided as input, the client mutation ID.</returns>
+        /// <exception cref="ArgumentNullException">Thrown when <paramref name="data"/> is null.</exception>
+        public Task<ColorPaletteCreatePayload> ColorPaletteCreateAsync(ColorPaletteCreateInput data, CancellationToken ct = default)
+        {
+            return MutationAsync(data, ct);
+        }
+
+        /// <param name="data">The input data for the color palette mutation.</param>
+        /// <param name="query">The query specifying which fields to return in the response.</param>
+        /// <param name="ct">The <see cref="CancellationToken"/> for request cancellation.</param>
+        /// <returns>A task that represents the asynchronous mutation operation. The task result includes the client mutation ID and the requested color palette fields.</returns>
+        /// <exception cref="ArgumentNullException">Thrown when <paramref name="data"/> or <paramref name="query"/> is null.</exception>
+        public Task<ColorPaletteCreatePayload> ColorPaletteCreateAsync(ColorPaletteCreateInput data, ColorPaletteQuery query, CancellationToken ct = default)
+        {
+            return MutationAsync(data, query, ct);
+        }
+
+        /// <param name="data">The input data for the color palette mutation.</param>
+        /// <param name="ct">The <see cref="CancellationToken"/> for request cancellation.</param>
+        /// <returns>A task that represents the asynchronous mutation operation. The task result contains a payload with the requested color palette fields and, when provided as input, the client mutation ID.</returns>
+        /// <exception cref="ArgumentNullException">Thrown when <paramref name="data"/> is null.</exception>
+        public Task<ColorPaletteUpdatePayload> ColorPaletteUpdateAsync(ColorPaletteUpdateInput data, CancellationToken ct = default)
+        {
+            return MutationAsync(data, ct);
+        }
+
+        /// <param name="data">The input data for the color palette mutation.</param>
+        /// <param name="query">The query specifying which fields to return in the response.</param>
+        /// <param name="ct">The <see cref="CancellationToken"/> for request cancellation.</param>
+        /// <returns>A task that represents the asynchronous mutation operation. The task result includes the client mutation ID and the requested color palette fields.</returns>
+        /// <exception cref="ArgumentNullException">Thrown when <paramref name="data"/> or <paramref name="query"/> is null.</exception>
+        public Task<ColorPaletteUpdatePayload> ColorPaletteUpdateAsync(ColorPaletteUpdateInput data, ColorPaletteQuery query, CancellationToken ct = default)
         {
             return MutationAsync(data, query, ct);
         }
@@ -1692,6 +1787,25 @@ namespace Works4me.Xurrent.GraphQL
         /// <returns>A task that represents the asynchronous mutation operation. The task result includes the client mutation ID and the requested scrum workspace fields.</returns>
         /// <exception cref="ArgumentNullException">Thrown when <paramref name="data"/> or <paramref name="query"/> is null.</exception>
         public Task<ScrumWorkspaceUpdatePayload> ScrumWorkspaceUpdateAsync(ScrumWorkspaceUpdateInput data, ScrumWorkspaceQuery query, CancellationToken ct = default)
+        {
+            return MutationAsync(data, query, ct);
+        }
+
+        /// <param name="data">The input data for the self service design mutation.</param>
+        /// <param name="ct">The <see cref="CancellationToken"/> for request cancellation.</param>
+        /// <returns>A task that represents the asynchronous mutation operation. The task result contains a payload with the requested self service design fields and, when provided as input, the client mutation ID.</returns>
+        /// <exception cref="ArgumentNullException">Thrown when <paramref name="data"/> is null.</exception>
+        public Task<SelfServiceDesignUpdatePayload> SelfServiceDesignUpdateAsync(SelfServiceDesignUpdateInput data, CancellationToken ct = default)
+        {
+            return MutationAsync(data, ct);
+        }
+
+        /// <param name="data">The input data for the self service design mutation.</param>
+        /// <param name="query">The query specifying which fields to return in the response.</param>
+        /// <param name="ct">The <see cref="CancellationToken"/> for request cancellation.</param>
+        /// <returns>A task that represents the asynchronous mutation operation. The task result includes the client mutation ID and the requested self service design fields.</returns>
+        /// <exception cref="ArgumentNullException">Thrown when <paramref name="data"/> or <paramref name="query"/> is null.</exception>
+        public Task<SelfServiceDesignUpdatePayload> SelfServiceDesignUpdateAsync(SelfServiceDesignUpdateInput data, SelfServiceDesignQuery query, CancellationToken ct = default)
         {
             return MutationAsync(data, query, ct);
         }

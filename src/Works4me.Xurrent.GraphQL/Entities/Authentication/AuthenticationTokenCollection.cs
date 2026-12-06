@@ -51,6 +51,8 @@ namespace Works4me.Xurrent.GraphQL
         public AuthenticationToken Get()
         {
             List<AuthenticationToken> snapshot;
+            double requestWeight;
+            double costWeight;
             _lock.EnterReadLock();
             try
             {
@@ -58,39 +60,50 @@ namespace Works4me.Xurrent.GraphQL
                     throw new XurrentException("The collection does not contain any token.");
 
                 snapshot = new List<AuthenticationToken>(_tokens);
+                requestWeight = RequestWeight;
+                costWeight = CostWeight;
             }
             finally
             {
                 _lock.ExitReadLock();
             }
 
-            (AuthenticationToken Token, double Score) = snapshot
-                .Select(t =>
-                {
-                    AuthenticationTokenLimit req = t.RequestLimit;
-                    AuthenticationTokenLimit cost = t.CostLimit;
-                    double requestScore = req.Limit > 0 ? (double)req.Remaining / req.Limit : 0.0;
-                    double costScore = cost.Limit > 0 ? (double)cost.Remaining / cost.Limit : 0.0;
-                    double score = requestScore * RequestWeight + costScore * CostWeight;
-                    return (Token: t, Score: score);
-                })
-                .Where(x => x.Score > 0)
-                .OrderByDescending(x => x.Score)
-                .ThenBy(x => x.Token.RetryAfter ?? DateTimeOffset.MinValue)
-                .FirstOrDefault();
+            AuthenticationToken? bestToken = null;
+            AuthenticationToken.UsageSnapshot bestUsage = default;
+            double bestScore = 0.0;
+            DateTimeOffset bestRetryAfter = DateTimeOffset.MaxValue;
 
-            if (Token is null)
+            foreach (AuthenticationToken token in snapshot)
+            {
+                AuthenticationToken.UsageSnapshot usage = token.GetUsageSnapshot();
+                double requestScore = usage.RequestLimit > 0 ? (double)usage.RequestRemaining / usage.RequestLimit : 0.0;
+                double costScore = usage.CostLimit > 0 ? (double)usage.CostRemaining / usage.CostLimit : 0.0;
+                double score = requestScore * requestWeight + costScore * costWeight;
+
+                if (!(score > 0.0))
+                    continue;
+
+                DateTimeOffset retryAfter = usage.RetryAfter ?? DateTimeOffset.MinValue;
+                if (bestToken is null || score > bestScore || (score == bestScore && retryAfter < bestRetryAfter))
+                {
+                    bestToken = token;
+                    bestUsage = usage;
+                    bestScore = score;
+                    bestRetryAfter = retryAfter;
+                }
+            }
+
+            if (bestToken is null)
                 throw new XurrentException("All authentication tokens have been exhausted.");
 
-            if (Token.RequestLimit.Remaining < 1 && Token.RequestLimit.Reset > DateTimeOffset.UtcNow)
+            if (bestUsage.RequestRemaining < 1 && bestUsage.RequestReset > DateTimeOffset.UtcNow)
                 throw new XurrentException("There are no remaining API requests for the provided authentication tokens.");
 
-            if (Token.CostLimit.Remaining < 1 && Token.CostLimit.Reset > DateTimeOffset.UtcNow)
+            if (bestUsage.CostRemaining < 1 && bestUsage.CostReset > DateTimeOffset.UtcNow)
                 throw new XurrentException("There are no remaining cost points for the provided authentication tokens.");
 
-            return Token;
+            return bestToken;
         }
-
         /// <summary>
         /// Adds the specified <see cref="AuthenticationToken"/> to the collection if it is not already present.
         /// </summary>

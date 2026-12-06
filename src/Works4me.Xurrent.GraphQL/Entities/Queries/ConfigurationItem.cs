@@ -69,6 +69,13 @@ namespace Works4me.Xurrent.GraphQL
         /// </summary>
         public ReadOnlyDataCollection<Attachment>? CustomFieldsAttachments { get => CustomFieldsAttachmentsCollection?.Data is null ? null : new ReadOnlyDataCollection<Attachment>(CustomFieldsAttachmentsCollection.Data); }
 
+        [XurrentField("drives")]
+        internal PagedResponse<ConfigurationItemDrive>? DrivesCollection { get; set; }
+        /// <summary>
+        /// Physical drives discovered on this configuration item.
+        /// </summary>
+        public ReadOnlyDataCollection<ConfigurationItemDrive>? Drives { get => DrivesCollection?.Data is null ? null : new ReadOnlyDataCollection<ConfigurationItemDrive>(DrivesCollection.Data); }
+
         /// <summary>
         /// The date at which the support for this configuration item ends.
         /// </summary>
@@ -161,11 +168,25 @@ namespace Works4me.Xurrent.GraphQL
         [XurrentField("locationHint")]
         public string? LocationHint { get; internal set; }
 
+        [XurrentField("memoryModules")]
+        internal PagedResponse<ConfigurationItemMemoryModule>? MemoryModulesCollection { get; set; }
+        /// <summary>
+        /// Memory modules discovered on this configuration item.
+        /// </summary>
+        public ReadOnlyDataCollection<ConfigurationItemMemoryModule>? MemoryModules { get => MemoryModulesCollection?.Data is null ? null : new ReadOnlyDataCollection<ConfigurationItemMemoryModule>(MemoryModulesCollection.Data); }
+
         /// <summary>
         /// The name of the configuration item (CI). When creating a new CI and a value is not specified for this field, it is set to the name of the CI's product.
         /// </summary>
         [XurrentField("name", IsDefaultQueryProperty = true)]
         public string? Name { get; internal set; }
+
+        [XurrentField("networkInterfaces")]
+        internal PagedResponse<ConfigurationItemNetworkInterface>? NetworkInterfacesCollection { get; set; }
+        /// <summary>
+        /// Network interfaces discovered on this configuration item.
+        /// </summary>
+        public ReadOnlyDataCollection<ConfigurationItemNetworkInterface>? NetworkInterfaces { get => NetworkInterfacesCollection?.Data is null ? null : new ReadOnlyDataCollection<ConfigurationItemNetworkInterface>(NetworkInterfacesCollection.Data); }
 
         /// <summary>
         /// The total number of processor cores that are installed in the server.
@@ -389,8 +410,11 @@ namespace Works4me.Xurrent.GraphQL
                 CiRelationsCollection?.Data?.AddRange(configurationItem.CiRelations);
                 ContractsCollection?.Data?.AddRange(configurationItem.Contracts);
                 CustomFieldsAttachmentsCollection?.Data?.AddRange(configurationItem.CustomFieldsAttachments);
+                DrivesCollection?.Data?.AddRange(configurationItem.Drives);
                 InvoicesCollection?.Data?.AddRange(configurationItem.Invoices);
                 LicensedSitesCollection?.Data?.AddRange(configurationItem.LicensedSites);
+                MemoryModulesCollection?.Data?.AddRange(configurationItem.MemoryModules);
+                NetworkInterfacesCollection?.Data?.AddRange(configurationItem.NetworkInterfaces);
                 ProblemsCollection?.Data?.AddRange(configurationItem.Problems);
                 RemarksAttachmentsCollection?.Data?.AddRange(configurationItem.RemarksAttachments);
                 RequestsCollection?.Data?.AddRange(configurationItem.Requests);
@@ -418,12 +442,24 @@ namespace Works4me.Xurrent.GraphQL
                 foreach (ExecutionPageInfo pageInfo in CustomFieldsAttachmentsCollection.GetPageInfo("customFieldsAttachments", depth))
                     yield return pageInfo;
 
+            if (DrivesCollection is not null)
+                foreach (ExecutionPageInfo pageInfo in DrivesCollection.GetPageInfo("drives", depth))
+                    yield return pageInfo;
+
             if (InvoicesCollection is not null)
                 foreach (ExecutionPageInfo pageInfo in InvoicesCollection.GetPageInfo("invoices", depth))
                     yield return pageInfo;
 
             if (LicensedSitesCollection is not null)
                 foreach (ExecutionPageInfo pageInfo in LicensedSitesCollection.GetPageInfo("licensedSites", depth))
+                    yield return pageInfo;
+
+            if (MemoryModulesCollection is not null)
+                foreach (ExecutionPageInfo pageInfo in MemoryModulesCollection.GetPageInfo("memoryModules", depth))
+                    yield return pageInfo;
+
+            if (NetworkInterfacesCollection is not null)
+                foreach (ExecutionPageInfo pageInfo in NetworkInterfacesCollection.GetPageInfo("networkInterfaces", depth))
                     yield return pageInfo;
 
             if (ProblemsCollection is not null)

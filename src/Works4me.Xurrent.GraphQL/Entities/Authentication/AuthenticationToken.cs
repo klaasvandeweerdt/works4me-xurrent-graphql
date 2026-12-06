@@ -22,6 +22,54 @@ namespace Works4me.Xurrent.GraphQL
         private bool _disposedValue;
 
         /// <summary>
+        /// Holds a consistent value snapshot of this token's rate-limit state.
+        /// </summary>
+        internal readonly struct UsageSnapshot
+        {
+            /// <summary>Gets the request limit.</summary>
+            public int RequestLimit { get; }
+
+            /// <summary>Gets the number of remaining requests.</summary>
+            public int RequestRemaining { get; }
+
+            /// <summary>Gets the request limit reset time.</summary>
+            public DateTimeOffset RequestReset { get; }
+
+            /// <summary>Gets the cost limit.</summary>
+            public int CostLimit { get; }
+
+            /// <summary>Gets the remaining cost points.</summary>
+            public int CostRemaining { get; }
+
+            /// <summary>Gets the cost limit reset time.</summary>
+            public DateTimeOffset CostReset { get; }
+
+            /// <summary>Gets the retry-after time, if one is active.</summary>
+            public DateTimeOffset? RetryAfter { get; }
+
+            /// <summary>
+            /// Initializes a snapshot of the token usage state.
+            /// </summary>
+            /// <param name="requestLimit">The request limit.</param>
+            /// <param name="requestRemaining">The number of remaining requests.</param>
+            /// <param name="requestReset">The request limit reset time.</param>
+            /// <param name="costLimit">The cost limit.</param>
+            /// <param name="costRemaining">The remaining cost points.</param>
+            /// <param name="costReset">The cost limit reset time.</param>
+            /// <param name="retryAfter">The retry-after time, if one is active.</param>
+            internal UsageSnapshot(int requestLimit, int requestRemaining, DateTimeOffset requestReset, int costLimit, int costRemaining, DateTimeOffset costReset, DateTimeOffset? retryAfter)
+            {
+                RequestLimit = requestLimit;
+                RequestRemaining = requestRemaining;
+                RequestReset = requestReset;
+                CostLimit = costLimit;
+                CostRemaining = costRemaining;
+                CostReset = costReset;
+                RetryAfter = retryAfter;
+            }
+        }
+
+        /// <summary>
         /// Gets the unique identifier for this token instance.
         /// </summary>
         internal int Id
@@ -142,6 +190,29 @@ namespace Works4me.Xurrent.GraphQL
             }
         }
 
+        /// <summary>
+        /// Captures the request, cost, and retry-after values under one read lock.
+        /// </summary>
+        /// <returns>A consistent value snapshot of the token usage state.</returns>
+        internal UsageSnapshot GetUsageSnapshot()
+        {
+            _lock.EnterReadLock();
+            try
+            {
+                return new UsageSnapshot(
+                    _requestLimit.Limit,
+                    _requestLimit.Remaining,
+                    _requestLimit.Reset,
+                    _costLimit.Limit,
+                    _costLimit.Remaining,
+                    _costLimit.Reset,
+                    _retryAfter);
+            }
+            finally
+            {
+                _lock.ExitReadLock();
+            }
+        }
         /// <summary>
         /// Initializes a new instance using a personal access token.
         /// </summary>

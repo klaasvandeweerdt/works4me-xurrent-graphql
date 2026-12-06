@@ -29,6 +29,19 @@ namespace Works4me.Xurrent.GraphQL
         }
 
         /// <summary>
+        /// The color palette that the reports and dashboards of the account use, unless a dashboard selects a color palette of its own.
+        /// </summary>
+        /// <param name="query">The color palette query.</param>
+        /// <returns>The same <see cref="AccountDesignQuery"/>, updated to include the "ColorPalette" sub-query.</returns>
+        public AccountDesignQuery SelectColorPalette(ColorPaletteQuery query)
+        {
+            if (query is null)
+                throw new ArgumentNullException(nameof(query));
+
+            return Select("colorPalette", query, false);
+        }
+
+        /// <summary>
         /// Translations associated with this object.
         /// </summary>
         /// <param name="query">The translations query.</param>
