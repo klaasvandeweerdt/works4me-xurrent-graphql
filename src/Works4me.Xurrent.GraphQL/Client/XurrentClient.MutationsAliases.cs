@@ -320,44 +320,6 @@ namespace Works4me.Xurrent.GraphQL
             return MutationAsync(data, query, ct);
         }
 
-        /// <param name="data">The input data for the ci network interface category mutation.</param>
-        /// <param name="ct">The <see cref="CancellationToken"/> for request cancellation.</param>
-        /// <returns>A task that represents the asynchronous mutation operation. The task result contains a payload with the requested ci network interface category fields and, when provided as input, the client mutation ID.</returns>
-        /// <exception cref="ArgumentNullException">Thrown when <paramref name="data"/> is null.</exception>
-        public Task<CiNetworkInterfaceCategoryCreatePayload> CiNetworkInterfaceCategoryCreateAsync(CiNetworkInterfaceCategoryCreateInput data, CancellationToken ct = default)
-        {
-            return MutationAsync(data, ct);
-        }
-
-        /// <param name="data">The input data for the ci network interface category mutation.</param>
-        /// <param name="query">The query specifying which fields to return in the response.</param>
-        /// <param name="ct">The <see cref="CancellationToken"/> for request cancellation.</param>
-        /// <returns>A task that represents the asynchronous mutation operation. The task result includes the client mutation ID and the requested ci network interface category fields.</returns>
-        /// <exception cref="ArgumentNullException">Thrown when <paramref name="data"/> or <paramref name="query"/> is null.</exception>
-        public Task<CiNetworkInterfaceCategoryCreatePayload> CiNetworkInterfaceCategoryCreateAsync(CiNetworkInterfaceCategoryCreateInput data, ConfigurationItemNetworkInterfaceCategoryQuery query, CancellationToken ct = default)
-        {
-            return MutationAsync(data, query, ct);
-        }
-
-        /// <param name="data">The input data for the ci network interface category mutation.</param>
-        /// <param name="ct">The <see cref="CancellationToken"/> for request cancellation.</param>
-        /// <returns>A task that represents the asynchronous mutation operation. The task result contains a payload with the requested ci network interface category fields and, when provided as input, the client mutation ID.</returns>
-        /// <exception cref="ArgumentNullException">Thrown when <paramref name="data"/> is null.</exception>
-        public Task<CiNetworkInterfaceCategoryUpdatePayload> CiNetworkInterfaceCategoryUpdateAsync(CiNetworkInterfaceCategoryUpdateInput data, CancellationToken ct = default)
-        {
-            return MutationAsync(data, ct);
-        }
-
-        /// <param name="data">The input data for the ci network interface category mutation.</param>
-        /// <param name="query">The query specifying which fields to return in the response.</param>
-        /// <param name="ct">The <see cref="CancellationToken"/> for request cancellation.</param>
-        /// <returns>A task that represents the asynchronous mutation operation. The task result includes the client mutation ID and the requested ci network interface category fields.</returns>
-        /// <exception cref="ArgumentNullException">Thrown when <paramref name="data"/> or <paramref name="query"/> is null.</exception>
-        public Task<CiNetworkInterfaceCategoryUpdatePayload> CiNetworkInterfaceCategoryUpdateAsync(CiNetworkInterfaceCategoryUpdateInput data, ConfigurationItemNetworkInterfaceCategoryQuery query, CancellationToken ct = default)
-        {
-            return MutationAsync(data, query, ct);
-        }
-
         /// <param name="data">The input data for the closure code mutation.</param>
         /// <param name="ct">The <see cref="CancellationToken"/> for request cancellation.</param>
         /// <returns>A task that represents the asynchronous mutation operation. The task result contains a payload with the requested closure code fields and, when provided as input, the client mutation ID.</returns>

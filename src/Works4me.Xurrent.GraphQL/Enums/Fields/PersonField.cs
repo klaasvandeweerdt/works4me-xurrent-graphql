@@ -164,6 +164,12 @@ namespace Works4me.Xurrent.GraphQL
         SendEmailNotifications,
 
         /// <summary>
+        /// The send teams notifications field.
+        /// </summary>
+        [XurrentEnum("sendTeamsNotifications")]
+        SendTeamsNotifications,
+
+        /// <summary>
         /// The show notification popup field.
         /// </summary>
         [XurrentEnum("showNotificationPopup")]

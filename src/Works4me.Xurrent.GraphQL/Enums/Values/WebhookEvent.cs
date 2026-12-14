@@ -434,6 +434,12 @@ namespace Works4me.Xurrent.GraphQL
         TaskTeamChanged,
 
         /// <summary>
+        /// Task teams approval.
+        /// </summary>
+        [XurrentEnum("task.teams-approval")]
+        TaskTeamsApproval,
+
+        /// <summary>
         /// Task update.
         /// </summary>
         [XurrentEnum("task.update")]

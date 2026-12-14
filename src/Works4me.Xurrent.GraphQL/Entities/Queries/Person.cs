@@ -231,6 +231,12 @@ namespace Works4me.Xurrent.GraphQL
         public PersonSendEmailNotifications? SendEmailNotifications { get; internal set; }
 
         /// <summary>
+        /// Indicates whether to send Microsoft Teams notifications to the person. Only the Task Assigned to Approver notification is sent to Microsoft Teams.
+        /// </summary>
+        [XurrentField("sendTeamsNotifications")]
+        public PersonSendTeamsNotifications? SendTeamsNotifications { get; internal set; }
+
+        /// <summary>
         /// Indicates when to show a notification popup to the person.
         /// </summary>
         [XurrentField("showNotificationPopup")]

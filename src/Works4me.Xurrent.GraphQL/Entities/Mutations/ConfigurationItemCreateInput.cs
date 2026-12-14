@@ -532,7 +532,7 @@ namespace Works4me.Xurrent.GraphQL.Mutations
         }
 
         /// <summary>
-        /// Relations to other configuration items.
+        /// Relations to other configuration items. One mutation can add, remove or change at most 200 relations.
         /// </summary>
         [XurrentField("newCiRelations")]
         public Collection<CiRelationInput>? NewCiRelations

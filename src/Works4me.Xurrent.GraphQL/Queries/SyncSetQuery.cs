@@ -70,7 +70,6 @@ namespace Works4me.Xurrent.GraphQL
         /// <param name="closureCodeQuery">The closure code query.</param>
         /// <param name="colorPaletteQuery">The color palette query.</param>
         /// <param name="configurationItemQuery">The configuration item query.</param>
-        /// <param name="configurationItemNetworkInterfaceCategoryQuery">The configuration item network interface category query.</param>
         /// <param name="contractQuery">The contract query.</param>
         /// <param name="customCollectionQuery">The custom collection query.</param>
         /// <param name="customCollectionElementQuery">The custom collection element query.</param>
@@ -157,7 +156,6 @@ namespace Works4me.Xurrent.GraphQL
             ClosureCodeQuery? closureCodeQuery = null,
             ColorPaletteQuery? colorPaletteQuery = null,
             ConfigurationItemQuery? configurationItemQuery = null,
-            ConfigurationItemNetworkInterfaceCategoryQuery? configurationItemNetworkInterfaceCategoryQuery = null,
             ContractQuery? contractQuery = null,
             CustomCollectionQuery? customCollectionQuery = null,
             CustomCollectionElementQuery? customCollectionElementQuery = null,
@@ -243,7 +241,6 @@ namespace Works4me.Xurrent.GraphQL
             query = query.SelectOnType("selectedRecords", closureCodeQuery ?? new(), true);
             query = query.SelectOnType("selectedRecords", colorPaletteQuery ?? new(), true);
             query = query.SelectOnType("selectedRecords", configurationItemQuery ?? new(), true);
-            query = query.SelectOnType("selectedRecords", configurationItemNetworkInterfaceCategoryQuery ?? new(), true);
             query = query.SelectOnType("selectedRecords", contractQuery ?? new(), true);
             query = query.SelectOnType("selectedRecords", customCollectionQuery ?? new(), true);
             query = query.SelectOnType("selectedRecords", customCollectionElementQuery ?? new(), true);
@@ -492,21 +489,6 @@ namespace Works4me.Xurrent.GraphQL
         /// <param name="query">The selected records query.</param>
         /// <returns>The same <see cref="SyncSetQuery"/>, updated to include the "SelectedRecords" sub-query.</returns>
         public SyncSetQuery SelectSelectedRecords(ConfigurationItemQuery query)
-        {
-            if (query is null)
-                throw new ArgumentNullException(nameof(query));
-
-            return SelectOnType("selectedRecords", query, true);
-        }
-
-        /// <summary>
-        /// Individual records selected to be included in the sync set.<br />
-        /// Use this method along with other <c>SelectSelectedRecords()</c> calls to cast different object types.<br />
-        /// If a specific type is not queried via <c>SelectSelectedRecords()</c>, it defaults to a <c>null</c> value.<br />
-        /// </summary>
-        /// <param name="query">The selected records query.</param>
-        /// <returns>The same <see cref="SyncSetQuery"/>, updated to include the "SelectedRecords" sub-query.</returns>
-        public SyncSetQuery SelectSelectedRecords(ConfigurationItemNetworkInterfaceCategoryQuery query)
         {
             if (query is null)
                 throw new ArgumentNullException(nameof(query));

@@ -399,6 +399,12 @@ namespace Works4me.Xurrent.GraphQL
         public string? Subject { get; internal set; }
 
         /// <summary>
+        /// The types of personal data that Xurrent found in the subject of the request when it was last saved, never the values. Empty when nothing was found.
+        /// </summary>
+        [XurrentField("subjectPersonalData")]
+        public IReadOnlyList<PersonalDataType>? SubjectPersonalData { get; internal set; }
+
+        /// <summary>
         /// AI Summary created for the current request account. Be aware that the AI summary might not always be fully up to date, as it is generated manually in the user interface.
         /// </summary>
         [XurrentField("summary")]

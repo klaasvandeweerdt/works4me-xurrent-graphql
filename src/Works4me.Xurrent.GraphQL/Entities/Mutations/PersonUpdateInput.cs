@@ -37,6 +37,7 @@ namespace Works4me.Xurrent.GraphQL.Mutations
         private string? _organizationId;
         private string? _primaryEmail;
         private PersonSendEmailNotifications? _sendEmailNotifications;
+        private PersonSendTeamsNotifications? _sendTeamsNotifications;
         private PersonShowNotificationPopup? _showNotificationPopup;
         private string? _siteId;
         private string? _supportID;
@@ -315,6 +316,16 @@ namespace Works4me.Xurrent.GraphQL.Mutations
         {
             get => _sendEmailNotifications;
             set => _sendEmailNotifications = Set("sendEmailNotifications", value);
+        }
+
+        /// <summary>
+        /// Indicates whether to send Microsoft Teams notifications to the person. Only the Task Assigned to Approver notification is sent to Microsoft Teams.
+        /// </summary>
+        [XurrentField("sendTeamsNotifications")]
+        public PersonSendTeamsNotifications? SendTeamsNotifications
+        {
+            get => _sendTeamsNotifications;
+            set => _sendTeamsNotifications = Set("sendTeamsNotifications", value);
         }
 
         /// <summary>

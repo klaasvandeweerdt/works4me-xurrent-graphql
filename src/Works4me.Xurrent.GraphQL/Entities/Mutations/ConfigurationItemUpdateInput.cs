@@ -557,7 +557,7 @@ namespace Works4me.Xurrent.GraphQL.Mutations
         }
 
         /// <summary>
-        /// Relations to other configuration items.
+        /// Relations to other configuration items. One mutation can add, remove or change at most 200 relations.
         /// </summary>
         [XurrentField("newCiRelations")]
         public Collection<CiRelationInput>? NewCiRelations
@@ -577,7 +577,7 @@ namespace Works4me.Xurrent.GraphQL.Mutations
         }
 
         /// <summary>
-        /// Identifiers of relations other configuration items to remove from the configuration item.
+        /// Identifiers of relations other configuration items to remove from the configuration item. One mutation can add, remove or change at most 200 relations.
         /// </summary>
         [XurrentField("ciRelationsToDelete")]
         public Collection<string>? CiRelationsToDelete
@@ -590,7 +590,8 @@ namespace Works4me.Xurrent.GraphQL.Mutations
         /// Relations to remove from the configuration item, each addressed by the related.<br />
         /// configuration item's external identity (<c>configurationItemSource</c>,.<br />
         /// <c>configurationItemSourceID</c>) instead of by relation identifier. A key that matches.<br />
-        /// no current relation is ignored.<br />
+        /// no current relation is ignored. One mutation can add, remove or change at most.<br />
+        /// 200 relations.<br />
         /// </summary>
         [XurrentField("ciRelationsToDeleteBySource")]
         public Collection<CiRelationSourceKeyInput>? CiRelationsToDeleteBySource

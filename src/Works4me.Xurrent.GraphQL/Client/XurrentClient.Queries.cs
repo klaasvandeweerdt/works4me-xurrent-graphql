@@ -260,34 +260,6 @@ namespace Works4me.Xurrent.GraphQL
         }
 
         /// <summary>
-        /// Executes the specified <see cref="ConfigurationItemNetworkInterfaceCategoryQuery"/> and returns a <see cref="ReadOnlyDataCollection{ConfigurationItemNetworkInterfaceCategory}"/> of results, performing pagination as needed.
-        /// </summary>
-        /// <param name="query">The <see cref="ConfigurationItemNetworkInterfaceCategoryQuery"/> to execute.</param>
-        /// <param name="ct">The <see cref="CancellationToken"/> for request cancellation.</param>
-        /// <returns>A <see cref="Task{ReadOnlyDataCollection}"/> representing the asynchronous operation, containing a <see cref="ReadOnlyDataCollection{ConfigurationItemNetworkInterfaceCategory}"/> of results.</returns>
-        public Task<ReadOnlyDataCollection<ConfigurationItemNetworkInterfaceCategory>> GetAsync(ConfigurationItemNetworkInterfaceCategoryQuery query, CancellationToken ct = default)
-        {
-            if (query is null)
-                throw new ArgumentNullException(nameof(query));
-
-            return GetAsync<ConfigurationItemNetworkInterfaceCategory>(GetAccountId(), query, _defaultItemsPerRequest, _maxRequestsPerQuery, ct);
-        }
-
-        /// <summary>
-        /// Streams paged results for the specified <see cref="ConfigurationItemNetworkInterfaceCategoryQuery"/>, yielding each <see cref="ReadOnlyDataCollection{ConfigurationItemNetworkInterfaceCategory}"/> page as it arrives.
-        /// </summary>
-        /// <param name="query">The <see cref="ConfigurationItemNetworkInterfaceCategoryQuery"/> to execute.</param>
-        /// <param name="ct">The <see cref="CancellationToken"/> for request cancellation.</param>
-        /// <returns>An <see cref="IAsyncEnumerable{ReadOnlyDataCollection}"/> yielding each <see cref="ReadOnlyDataCollection{ConfigurationItemNetworkInterfaceCategory}"/> page of results.</returns>
-        public IAsyncEnumerable<ConfigurationItemNetworkInterfaceCategory> StreamAsync(ConfigurationItemNetworkInterfaceCategoryQuery query, CancellationToken ct = default)
-        {
-            if (query is null)
-                throw new ArgumentNullException(nameof(query));
-
-            return StreamAsync<ConfigurationItemNetworkInterfaceCategory>(GetAccountId(), query, _defaultItemsPerRequest, _maxRequestsPerQuery, ct);
-        }
-
-        /// <summary>
         /// Executes the specified <see cref="ClosureCodeQuery"/> and returns a <see cref="ReadOnlyDataCollection{ClosureCode}"/> of results, performing pagination as needed.
         /// </summary>
         /// <param name="query">The <see cref="ClosureCodeQuery"/> to execute.</param>

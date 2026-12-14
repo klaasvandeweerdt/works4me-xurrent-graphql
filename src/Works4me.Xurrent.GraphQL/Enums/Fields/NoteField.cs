@@ -50,6 +50,12 @@ namespace Works4me.Xurrent.GraphQL
         Person,
 
         /// <summary>
+        /// The personal data field.
+        /// </summary>
+        [XurrentEnum("personalData")]
+        PersonalData,
+
+        /// <summary>
         /// The text field.
         /// </summary>
         [XurrentEnum("text")]

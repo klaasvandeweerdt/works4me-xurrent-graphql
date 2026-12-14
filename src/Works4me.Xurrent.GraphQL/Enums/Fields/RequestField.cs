@@ -332,6 +332,12 @@ namespace Works4me.Xurrent.GraphQL
         Subject,
 
         /// <summary>
+        /// The subject personal data field.
+        /// </summary>
+        [XurrentEnum("subjectPersonalData")]
+        SubjectPersonalData,
+
+        /// <summary>
         /// The summary field.
         /// </summary>
         [XurrentEnum("summary")]

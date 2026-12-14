@@ -56,6 +56,12 @@ namespace Works4me.Xurrent.GraphQL
         MajorIncidents,
 
         /// <summary>
+        /// Requests with Possible Personal Data.
+        /// </summary>
+        [XurrentEnum("personal_data_flagged")]
+        PersonalDataFlagged,
+
+        /// <summary>
         /// Requests for Problem Identification.
         /// </summary>
         [XurrentEnum("problem_management_review")]

@@ -69,6 +69,12 @@ namespace Works4me.Xurrent.GraphQL
         public Person? Person { get; internal set; }
 
         /// <summary>
+        /// The types of personal data that Xurrent found in the text of the note when it was added, never the values. Empty when nothing was found, or after the note was redacted.
+        /// </summary>
+        [XurrentField("personalData")]
+        public IReadOnlyList<PersonalDataType>? PersonalData { get; internal set; }
+
+        /// <summary>
         /// Text of this note.
         /// </summary>
         [XurrentField("text")]
