@@ -36,7 +36,7 @@ namespace Works4me.Xurrent.GraphQL.Tests.Unit.Builders
         }
 
         [Fact]
-        public void Validate_UpdateCursors_WithConnectionInOnTypeBranch()
+        public void Validate_Pagination_WithConnectionInOnTypeBranch()
         {
             AgileBoardQuery query = new AgileBoardQuery()
                 .ItemsPerRequest(1)
@@ -62,15 +62,16 @@ namespace Works4me.Xurrent.GraphQL.Tests.Unit.Builders
             PagedResponse<AgileBoard> data = new();
             data.Data.Add(new AgileBoard { Id = "board-id", ColumnsCollection = columns });
 
-            Assert.Equal(3, builder.UpdateCursors("agileBoards", data));
-
-            string graphQLQuery = builder.GetGraphQLQuery();
+            QueryPaginationState pagination = new();
+            Queue<PaginationConnectionState> pending = new(pagination.BeginRootPage(data.Data, builder.RootSelection, false));
+            string graphQLQuery = ExecutionBuilder.BuildNestedQuery(QueryPaginationState.TakeBatch(pending, new List<PaginationConnectionState>()));
+            Assert.Contains("node(id:\"problem-id\")", graphQLQuery);
             Assert.Contains("requests(first:100 after: \"requests-cursor\")", graphQLQuery);
             Assert.DoesNotContain("subject", graphQLQuery);
 
             requests.PageInfo.HasNextPage = false;
-            Assert.Null(builder.UpdateCursors("agileBoards", data));
-            Assert.DoesNotContain("after: \"requests-cursor\"", builder.GetGraphQLQuery());
+            pagination.ClearRootPage();
+            Assert.Empty(pagination.BeginRootPage(data.Data, builder.RootSelection, false));
         }
 
         [Fact]

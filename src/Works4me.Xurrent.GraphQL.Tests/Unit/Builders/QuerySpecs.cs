@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Works4me.Xurrent.GraphQL.Builders;
 using Xunit;
 
@@ -40,6 +40,24 @@ namespace Works4me.Xurrent.GraphQL.Tests.Unit.Builders
             Assert.Throws<ArgumentNullException>(() => query.Select(null));
 #pragma warning restore CS8625 // Cannot convert null literal to non-nullable reference type.
         }
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void Select_RejectsConnectionsOnOwnersWithoutGraphQLNodeIds(bool onType)
+        {
+            PermissionQuery owner = new();
+            PersonQuery nestedQuery = new();
+
+            XurrentQueryException exception = onType
+                ? Assert.Throws<XurrentQueryException>(() => owner.SelectOnType("people", nestedQuery, true))
+                : Assert.Throws<XurrentQueryException>(() => owner.Select("people", nestedQuery, true));
+
+            Assert.Contains("Permission", exception.Message);
+            Assert.Contains("people", exception.Message);
+            Assert.Same(owner, owner.SelectAccount(new AccountQuery()));
+        }
+
 
         [Fact]
         public void SelectAll_Sets_Flag()

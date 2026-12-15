@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Globalization;
@@ -248,15 +248,15 @@ namespace Works4me.Xurrent.GraphQL.Builders
         /// Selects a nested query for a child field or collection.
         /// </summary>
         /// <typeparam name="TNestedGraphQuery">The type of the nested query.</typeparam>
-        /// <param name="name">The GraphQL field name for the nested query.</param>
+        /// <param name="name">The field name for the nested query.</param>
         /// <param name="nestedQuery">The nested query instance to add.</param>
         /// <param name="isConnection">True if the nested query represents a connection (paged list); otherwise, false.</param>
         /// <returns>The same <typeparamref name="TQueryEntity"/> instance, with the nested query added.</returns>
+        /// <exception cref="XurrentQueryException">Thrown when the connection owner lacks a GraphQL node ID.</exception>
         internal TQueryEntity Select<TNestedGraphQuery>(string name, TNestedGraphQuery nestedQuery, bool isConnection)
             where TNestedGraphQuery : IQuery
         {
-            if (string.IsNullOrWhiteSpace(name))
-                throw new ArgumentException($"'{nameof(name)}' cannot be null or whitespace.", nameof(name));
+            ValidateNestedSelection(name, isConnection);
 
             nestedQuery.Name = name;
             nestedQuery.IsConnection = isConnection;
@@ -266,6 +266,7 @@ namespace Works4me.Xurrent.GraphQL.Builders
                 _queries.Remove(existingQuery);
 
             _queries.Add(nestedQuery);
+
             return Self;
         }
 
@@ -273,15 +274,15 @@ namespace Works4me.Xurrent.GraphQL.Builders
         /// Selects an "on-type" nested query for an interface or union field.
         /// </summary>
         /// <typeparam name="TNestedGraphQuery">The type of the nested query.</typeparam>
-        /// <param name="name">The GraphQL type condition name.</param>
+        /// <param name="name">The field name for the on-type query.</param>
         /// <param name="onTypeQuery">The nested query for the specific type.</param>
         /// <param name="isConnection">True if the nested query represents a connection (paged list); otherwise, false.</param>
         /// <returns>The same <typeparamref name="TQueryEntity"/> instance, with the on-type query added.</returns>
+        /// <exception cref="XurrentQueryException">Thrown when the connection owner lacks a GraphQL node ID.</exception>
         internal TQueryEntity SelectOnType<TNestedGraphQuery>(string name, TNestedGraphQuery onTypeQuery, bool isConnection)
             where TNestedGraphQuery : IQuery
         {
-            if (string.IsNullOrWhiteSpace(name))
-                throw new ArgumentException($"'{nameof(name)}' cannot be null or whitespace.", nameof(name));
+            ValidateNestedSelection(name, isConnection);
 
             IQuery newOnTypeQuery = onTypeQuery.Clone();
             newOnTypeQuery.Name = name;
@@ -292,8 +293,26 @@ namespace Works4me.Xurrent.GraphQL.Builders
                 _onTypeQueries.Remove(existingOnTypeQuery);
 
             _onTypeQueries.Add(newOnTypeQuery);
+
             return Self;
         }
+
+        /// <summary>
+        /// Validates that a nested selection can be added to this owner.
+        /// </summary>
+        /// <param name="name">The GraphQL field being selected.</param>
+        /// <param name="isConnection">Whether the selection represents a paginated connection.</param>
+        /// <exception cref="ArgumentException">Thrown when the field name is null or whitespace.</exception>
+        /// <exception cref="XurrentQueryException">Thrown when the connection owner lacks a GraphQL node ID.</exception>
+        private static void ValidateNestedSelection(string name, bool isConnection)
+        {
+            if (string.IsNullOrWhiteSpace(name))
+                throw new ArgumentException($"'{nameof(name)}' cannot be null or whitespace.", nameof(name));
+
+            if (isConnection && !typeof(INode).IsAssignableFrom(typeof(TEntity)))
+                throw new XurrentQueryException($"Cannot select connection '{name}' on '{typeof(TEntity).Name}' because its owner has no GraphQL node ID.");
+        }
+
 
         /// <summary>
         /// Adds a filter condition where the specified field must match one of no values.

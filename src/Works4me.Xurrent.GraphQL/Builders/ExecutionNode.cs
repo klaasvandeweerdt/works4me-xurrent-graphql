@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
@@ -48,11 +48,6 @@ namespace Works4me.Xurrent.GraphQL.Builders
         public string? Id { get; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether only the ID field should be selected.
-        /// </summary>
-        public bool IdOnly { get; set; }
-
-        /// <summary>
         /// Gets the selected view for this node, if any.
         /// </summary>
         public string? SelectedView { get; }
@@ -76,11 +71,6 @@ namespace Works4me.Xurrent.GraphQL.Builders
         /// Gets the depth of this node within the query tree.
         /// </summary>
         public int Depth { get; }
-
-        /// <summary>
-        /// Gets or sets the paging information for this node.
-        /// </summary>
-        public PageInfo PageInfo { get; set; } = new();
 
         /// <summary>
         /// Gets the list of fields associated with this node.
@@ -177,7 +167,6 @@ namespace Works4me.Xurrent.GraphQL.Builders
             Filters = BuildExecutionQueryFilterFields(template.FilterType, template.Filters);
             Queries = template.Queries.Select(query => new ExecutionNode(query, defaultItemsPerRequest, depth + 1)).ToList();
             OnTypeQueries = template.OnTypeQueries.Select(query => new ExecutionNode(query, defaultItemsPerRequest, Depth + 1)).ToList();
-            PageInfo.HasNextPage = template.IsConnection;
 
             foreach (ExecutionNodeField field in Fields.Where(f => f.IsSelected))
             {

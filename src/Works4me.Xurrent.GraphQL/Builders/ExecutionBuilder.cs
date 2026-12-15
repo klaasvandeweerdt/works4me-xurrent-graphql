@@ -10,11 +10,11 @@ namespace Works4me.Xurrent.GraphQL.Builders
     /// <summary>
     /// Builds and serializes the execution tree for a GraphQL query or mutation, including filters, paging, and selection sets.
     /// </summary>
-    internal sealed class ExecutionBuilder
+    internal sealed partial class ExecutionBuilder
     {
         private readonly ExecutionNode _root;
         private readonly IMutation? _mutation;
-        private const int MaximumRequestedNodeCount = 500_000;
+        internal const int MaximumRequestedNodeCount = 500_000;
 
         /// <summary>
         /// Initializes a new <see cref="ExecutionBuilder"/> for the specified query and default item limit per request.
@@ -89,8 +89,9 @@ namespace Works4me.Xurrent.GraphQL.Builders
         /// <summary>
         /// Returns the GraphQL query or mutation string for the current execution tree.
         /// </summary>
+        /// <param name="rootCursor">The root continuation cursor for a paged query.</param>
         /// <returns>A <see cref="string"/> containing the GraphQL query or mutation.</returns>
-        public string GetGraphQLQuery()
+        public string GetGraphQLQuery(string? rootCursor = null)
         {
             int requestedNodeCount = GetRequestedNodeCount(_root, 1, _root.Id is null);
 
@@ -101,7 +102,7 @@ namespace Works4me.Xurrent.GraphQL.Builders
             if (_mutation is null)
             {
                 builder.Append("query {");
-                AppendGraphQLQuery(builder, _root, 0, false);
+                AppendGraphQLQuery(builder, _root, 0, false, rootCursor);
                 builder.Append('}');
             }
             else
@@ -252,7 +253,8 @@ namespace Works4me.Xurrent.GraphQL.Builders
         /// <param name="node">The execution node to serialize.</param>
         /// <param name="depth">The current depth in the tree.</param>
         /// <param name="returnSelectionOnly">True to append only the selection set without wrapper fields.</param>
-        private static void AppendGraphQLQuery(StringBuilder builder, ExecutionNode node, int depth, bool returnSelectionOnly)
+        /// <param name="cursor">The owner-specific continuation cursor, if supplied.</param>
+        private static void AppendGraphQLQuery(StringBuilder builder, ExecutionNode node, int depth, bool returnSelectionOnly, string? cursor = null)
         {
             if (returnSelectionOnly)
             {
@@ -271,7 +273,7 @@ namespace Works4me.Xurrent.GraphQL.Builders
             else if (node.IsConnection)
             {
                 string parameters = $"first:{node.ItemsPerRequest}"
-                    + (node.PageInfo.EndCursor is string endCursor ? $" after: {JsonSerializer.Serialize(endCursor)}" : "")
+                    + (cursor is string endCursor ? $" after: {JsonSerializer.Serialize(endCursor)}" : "")
                     + (node.SelectedView is string view ? $" view: {view}" : "" )
                     + (node.OrderBy is string orderBy && node.SortOrder is string sortOrder ? $" order: {{field:{orderBy} direction:{sortOrder} }}": "")
                     + (depth == 0 && node.Filters.Count > 0 ? " " + GetFilter(node) : "");
@@ -328,24 +330,10 @@ namespace Works4me.Xurrent.GraphQL.Builders
         /// <returns>True if any field names were appended; otherwise, false.</returns>
         private static bool AppendFields(StringBuilder builder, ExecutionNode node)
         {
-            int startLength = builder.Length;
-            bool appendIdOnly = false;
-            if (node.IdOnly)
-            {
-                foreach (ExecutionNodeField field in node.Fields)
-                {
-                    if (string.Equals(field.Name, "id", StringComparison.Ordinal))
-                    {
-                        appendIdOnly = true;
-                        break;
-                    }
-                }
-            }
-
             bool hasField = false;
             foreach (ExecutionNodeField field in node.Fields)
             {
-                if (appendIdOnly ? !string.Equals(field.Name, "id", StringComparison.Ordinal) : !field.IsSelected)
+                if (!field.IsSelected)
                     continue;
 
                 if (hasField)
@@ -355,7 +343,7 @@ namespace Works4me.Xurrent.GraphQL.Builders
                 hasField = true;
             }
 
-            return builder.Length > startLength;
+            return hasField;
         }
 
         /// <summary>
@@ -374,6 +362,7 @@ namespace Works4me.Xurrent.GraphQL.Builders
                     builder.Append(node.Name);
                     builder.Append("(first:");
                     builder.Append(node.ItemsPerRequest);
+
                     builder.Append(") {nodes {__typename ");
                     AppendOnTypeSelections(builder, onTypeQueries, depth + 1);
                     builder.Append("} pageInfo{endCursor hasNextPage}}");
@@ -394,7 +383,7 @@ namespace Works4me.Xurrent.GraphQL.Builders
         /// <param name="builder">The builder receiving the selections.</param>
         /// <param name="onTypeQueries">The list of on-type child queries.</param>
         /// <param name="depth">The current depth in the tree.</param>
-        private static void AppendOnTypeSelections(StringBuilder builder, List<ExecutionNode> onTypeQueries, int depth)
+        private static void AppendOnTypeSelections(StringBuilder builder, IReadOnlyList<ExecutionNode> onTypeQueries, int depth)
         {
             for (int i = 0; i < onTypeQueries.Count; i++)
             {
@@ -700,136 +689,5 @@ namespace Works4me.Xurrent.GraphQL.Builders
             return serializedValues;
         }
 
-        /// <summary>
-        /// Updates the paging cursors of the execution tree based on the provided paged response data.
-        /// </summary>
-        /// <typeparam name="TEntity">The entity type being paged.</typeparam>
-        /// <param name="fieldName">The name of the field to update cursors for.</param>
-        /// <param name="data">The paged response data.</param>
-        /// <returns>The target depth at which paging should continue, or <c>null</c> if paging is complete.</returns>
-        public int? UpdateCursors<TEntity>(string fieldName, PagedResponse<TEntity>? data)
-            where TEntity : IDataItem, new()
-        {
-            if (data is null)
-                return null;
-
-            List<ExecutionPageInfo> allPageInfos = new()
-            {
-                new(fieldName, 0, data.PageInfo.EndCursor, data.PageInfo.HasNextPage)
-            };
-
-            foreach (TEntity child in data.Data)
-            {
-                allPageInfos.AddRange(child.GetPageInfo(1));
-            }
-
-            List<ExecutionPageInfo> pending = allPageInfos.Where(pi => pi.HasNextPage).ToList();
-            if (pending.Count == 0)
-            {
-                ClearAll(_root);
-                return null;
-            }
-
-            int targetDepth = pending.Max(pi => pi.Depth);
-            foreach (ExecutionPageInfo? pi in pending.Where(x => x.Depth == targetDepth))
-            {
-                ExecutionNode? node = TryFindNode(_root, pi.FieldName, pi.Depth);
-                if (node is not null)
-                {
-                    node.PageInfo = new PageInfo
-                    {
-                        EndCursor = pi.EndCursor,
-                        HasNextPage = true
-                    };
-
-                    foreach (ExecutionNode child in node.Queries)
-                    {
-                        ClearAll(child);
-                    }
-
-                    foreach (ExecutionNode child in node.OnTypeQueries)
-                    {
-                        ClearAll(child);
-                    }
-                }
-            }
-
-            MarkIdOnly(_root, targetDepth);
-
-            return targetDepth;
-        }
-
-        /// <summary>
-        /// Recursively clears all paging information from the execution tree rooted at the specified node.
-        /// </summary>
-        /// <param name="node">The root execution node.</param>
-        private static void ClearAll(ExecutionNode node)
-        {
-            if (node.IsConnection)
-            {
-                node.PageInfo = new PageInfo();
-            }
-
-            foreach (ExecutionNode child in node.Queries)
-            {
-                ClearAll(child);
-            }
-
-            foreach (ExecutionNode child in node.OnTypeQueries)
-            {
-                ClearAll(child);
-            }
-        }
-
-        /// <summary>
-        /// Recursively marks nodes as "ID only" at or above the specified target depth.
-        /// </summary>
-        /// <param name="node">The root execution node.</param>
-        /// <param name="targetDepth">The maximum depth at which to mark nodes as "ID only".</param>
-        private static void MarkIdOnly(ExecutionNode node, int targetDepth)
-        {
-            node.IdOnly = node.IsConnection && typeof(INode).IsAssignableFrom(node.DataType) && node.Depth < targetDepth;
-
-            foreach (ExecutionNode child in node.Queries)
-            {
-                MarkIdOnly(child, targetDepth);
-            }
-
-            foreach (ExecutionNode child in node.OnTypeQueries)
-            {
-                MarkIdOnly(child, targetDepth);
-            }
-        }
-
-        /// <summary>
-        /// Attempts to find the execution node matching the given name and depth within the execution tree.
-        /// </summary>
-        /// <param name="node">The root node to start searching from.</param>
-        /// <param name="name">The field name to find.</param>
-        /// <param name="depth">The depth at which to find the node.</param>
-        /// <returns>The <see cref="ExecutionNode"/> if found; otherwise, <c>null</c>.</returns>
-        private static ExecutionNode? TryFindNode(ExecutionNode node, string name, int depth)
-        {
-            if (node.Depth == depth && node.Name == name)
-                return node;
-
-            foreach (ExecutionNode child in node.Queries)
-            {
-                ExecutionNode? found = TryFindNode(child, name, depth);
-
-                if (found is not null)
-                    return found;
-            }
-
-            foreach (ExecutionNode child in node.OnTypeQueries)
-            {
-                ExecutionNode? found = TryFindNode(child, name, depth);
-
-                if (found is not null)
-                    return found;
-            }
-
-            return null;
-        }
     }
 }

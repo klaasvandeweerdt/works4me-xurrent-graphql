@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Net.Http.Headers;
 using System.Net.Http;
 using System.Text;
@@ -276,64 +276,22 @@ namespace Works4me.Xurrent.GraphQL
         private async Task<ReadOnlyDataCollection<TEntity>> GetAsync<TEntity>(string accountId, IQuery query, int defaultItemsPerRequest, int maxRequests, CancellationToken ct)
             where TEntity : IDataItem, new()
         {
-            ExecutionBuilder builder = new(query, defaultItemsPerRequest);
-
-            int currentConnectionDepth = builder.GetMaximumConnectionDepth();
-            if (currentConnectionDepth > _maxConnectionDepth)
-                throw new XurrentExecutionException($"The query exceeds the maximum allowed connection depth. The maximum is {_maxConnectionDepth}, but the query contains a connection depth of {currentConnectionDepth}.");
-
             DataCollection<TEntity> results = new();
-            JsonSerializerOptions localJsonOptions = SerializationConfiguration.CreateJsonOptions(builder.GetInterfaceMappings());
-
-            while (maxRequests > 0)
-            {
-                string content = JsonSerializer.Serialize(new { query = builder.GetGraphQLQuery() });
-                AuthenticationToken token = await GetAuthenticationTokenAsync(ct).ConfigureAwait(false);
-
-                using (HttpRequestMessage requestMessage = CreateHttpRequest(accountId, token))
-                {
-                    using (JsonDocument document = await SendHttpRequestAsync(requestMessage, content, token, true, ct).ConfigureAwait(false))
-                    {
-                        if (!document.TryGetElementByPath(new string[] { "data", builder.GetResponseObjectName() }, out JsonElement element))
-                            return new ReadOnlyDataCollection<TEntity>(results);
-
-                        PagedResponse<TEntity> result = new();
-                        if (builder.IsResponseCollection() && JsonSerializer.Deserialize<PagedResponse<TEntity>>(element, localJsonOptions) is PagedResponse<TEntity> items)
-                        {
-                            result = items;
-                        }
-                        else if (JsonSerializer.Deserialize<TEntity>(element, localJsonOptions) is TEntity item)
-                        {
-                            result.Data.Add(item);
-                        }
-
-                        results.AddRange(result.Data);
-                        int? nextPageCursor = builder.UpdateCursors(query.Name, result);
-                        
-                        if (nextPageCursor is null)
-                        {
-                            break;
-                        }
-                        
-                        if (nextPageCursor == 0)
-                        {
-                            maxRequests--;
-                        }
-                    }
-                }
-            }
+            await foreach (TEntity item in StreamAsync<TEntity>(accountId, query, defaultItemsPerRequest, maxRequests, ct).ConfigureAwait(false))
+                results.Add(item);
 
             return new ReadOnlyDataCollection<TEntity>(results);
         }
 
+
         /// <summary>
-        /// Executes a GraphQL query and streams individual results, performing underlying pagination as needed.
+        /// Executes a GraphQL query and yields the entities in each root page after merging their nested connection pages.
         /// </summary>
         /// <typeparam name="TEntity">The entity type, which must implement <see cref="IDataItem"/> and have a parameterless constructor.</typeparam>
         /// <param name="accountId">The account ID against which to execute the query.</param>
         /// <param name="query">The <see cref="IQuery"/> to execute.</param>
         /// <param name="defaultItemsPerRequest">The default number of items per request.</param>
-        /// <param name="maxRequests">The maximum number of paged requests to make.</param>
+        /// <param name="maxRequests">The maximum number of root pages to fetch.</param>
         /// <param name="ct">The <see cref="CancellationToken"/> for request cancellation.</param>
         /// <returns>An asynchronous stream of <typeparamref name="TEntity"/> results.</returns>
         private async IAsyncEnumerable<TEntity> StreamAsync<TEntity>(string accountId, IQuery query, int defaultItemsPerRequest, int maxRequests, [EnumeratorCancellation] CancellationToken ct)
@@ -346,43 +304,150 @@ namespace Works4me.Xurrent.GraphQL
                 throw new XurrentExecutionException($"The query exceeds the maximum allowed connection depth. The maximum is {_maxConnectionDepth}, but the query contains a connection depth of {currentConnectionDepth}.");
 
             JsonSerializerOptions localJsonOptions = SerializationConfiguration.CreateJsonOptions(builder.GetInterfaceMappings());
-
-            while (maxRequests > 0)
+            QueryPaginationState pagination = new();
+            for (int page = 0; page < maxRequests; page++)
             {
-                string content = JsonSerializer.Serialize(new { query = builder.GetGraphQLQuery() });
-                AuthenticationToken token = await GetAuthenticationTokenAsync(ct).ConfigureAwait(false);
-
-                using (HttpRequestMessage requestMessage = CreateHttpRequest(accountId, token))
+                PagedResponse<TEntity> result;
+                using (JsonDocument document = await SendPaginationQueryAsync(accountId, builder.GetGraphQLQuery(pagination.RootCursor), ct).ConfigureAwait(false))
                 {
-                    using (JsonDocument document = await SendHttpRequestAsync(requestMessage, content, token, true, ct).ConfigureAwait(false))
+                    if (!document.TryGetElementByPath(new[] { "data", builder.GetResponseObjectName() }, out JsonElement element))
+                        yield break;
+
+                    result = new();
+                    if (builder.IsResponseCollection() && JsonSerializer.Deserialize<PagedResponse<TEntity>>(element, localJsonOptions) is PagedResponse<TEntity> items)
+                        result = items;
+                    else if (JsonSerializer.Deserialize<TEntity>(element, localJsonOptions) is TEntity item)
+                        result.Data.Add(item);
+                }
+
+                await CompleteNestedPagesAsync(accountId, pagination.BeginRootPage(((IPagedResponse)result).Items, builder.RootSelection, !builder.IsResponseCollection()), localJsonOptions, ct)
+                    .ConfigureAwait(false);
+                pagination.ClearRootPage();
+
+                foreach (TEntity item in result.Data)
+                {
+                    ct.ThrowIfCancellationRequested();
+                    yield return item;
+                }
+
+                if (page + 1 == maxRequests || !pagination.AdvanceRootPage(result.PageInfo, builder.IsResponseCollection()))
+                    yield break;
+            }
+        }
+
+        /// <summary>
+        /// Sends a root or nested pagination query using the regular request pipeline.
+        /// </summary>
+        /// <param name="accountId">The account against which to execute the query.</param>
+        /// <param name="query">The GraphQL query to execute.</param>
+        /// <param name="ct">The cancellation token.</param>
+        /// <returns>The response document, owned by the caller.</returns>
+        private async Task<JsonDocument> SendPaginationQueryAsync(string accountId, string query, CancellationToken ct)
+        {
+            string content = JsonSerializer.Serialize(new { query });
+            AuthenticationToken token = await GetAuthenticationTokenAsync(ct).ConfigureAwait(false);
+            using (HttpRequestMessage request = CreateHttpRequest(accountId, token))
+            {
+                return await SendHttpRequestAsync(request, content, token, true, ct).ConfigureAwait(false);
+            }
+        }
+
+        /// <summary>
+        /// Completes each owner-specific connection and merges its pages into the current root page.
+        /// </summary>
+        /// <param name="accountId">The account against which to execute follow-up queries.</param>
+        /// <param name="pending">The connections with additional pages.</param>
+        /// <param name="options">The serialization options for the original query.</param>
+        /// <param name="ct">The cancellation token.</param>
+        /// <returns>A task that completes after all the connections have been merged.</returns>
+        private async Task CompleteNestedPagesAsync(string accountId, List<PaginationConnectionState> pending, JsonSerializerOptions options, CancellationToken ct)
+        {
+            if (pending.Count == 0)
+                return;
+
+            Queue<PaginationConnectionState> requests = new(pending);
+            List<PaginationConnectionState> batch = new();
+            List<IPagedResponse> pages = new();
+            List<PaginationConnectionState> descendants = new();
+
+            while (requests.Count > 0)
+            {
+                ct.ThrowIfCancellationRequested();
+                batch.Clear();
+                pages.Clear();
+                descendants.Clear();
+
+                string query = ExecutionBuilder.BuildNestedQuery(QueryPaginationState.TakeBatch(requests, batch));
+                using (JsonDocument document = await SendPaginationQueryAsync(accountId, query, ct).ConfigureAwait(false))
+                {
+                    for (int index = 0; index < batch.Count; index++)
                     {
-                        if (!document.TryGetElementByPath(new string[] { "data", builder.GetResponseObjectName() }, out JsonElement element))
-                            yield break;
+                        PaginationConnectionState state = batch[index];
+                        IPagedResponse page = ReadNestedPage(document, state, index, options);
+                        pages.Add(page);
+                        descendants.AddRange(QueryPaginationState.GetNestedRequests(state, page));
+                    }
+                }
 
-                        PagedResponse<TEntity> result = new();
-                        if (builder.IsResponseCollection() && JsonSerializer.Deserialize<PagedResponse<TEntity>>(element, localJsonOptions) is PagedResponse<TEntity> items)
-                        {
-                            result = items;
-                        }
-                        else if (JsonSerializer.Deserialize<TEntity>(element, localJsonOptions) is TEntity item)
-                        {
-                            result.Data.Add(item);
-                        }
+                await CompleteNestedPagesAsync(accountId, descendants, options, ct).ConfigureAwait(false);
 
-                        foreach (TEntity dataItem in result.Data)
-                            yield return dataItem;
+                for (int index = 0; index < batch.Count; index++)
+                {
+                    PaginationConnectionState state = batch[index];
+                    IPagedResponse page = pages[index];
+                    state.Destination.Merge(page);
 
-                        int? nextPageCursor = builder.UpdateCursors(query.Name, result);
+                    if (page.PageInfo.HasNextPage)
+                    {
+                        if (page.PageInfo.EndCursor is not string cursor || cursor.Length == 0 || cursor == state.Cursor)
+                            throw new XurrentExecutionException($"Connection '{state.Request.Connection[0].Name}' did not return a new continuation cursor.");
 
-                        if (nextPageCursor is null)
-                            yield break;
-
-                        if (nextPageCursor == 0)
-                            maxRequests--;
+                        state.Cursor = cursor;
+                        requests.Enqueue(state);
+                    }
+                    else
+                    {
+                        state.Owner.CompleteConnection(state.Request.Connection[0].Name);
                     }
                 }
             }
         }
+
+        /// <summary>
+        /// Reads an aliased response into the same page type as the target connection.
+        /// </summary>
+        /// <param name="document">The follow-up response.</param>
+        /// <param name="state">The connection state and its response destination.</param>
+        /// <param name="index">The follow-up's alias position.</param>
+        /// <param name="options">The serialization options for the original query.</param>
+        /// <returns>The deserialized continuation page.</returns>
+        private static IPagedResponse ReadNestedPage(JsonDocument document, PaginationConnectionState state, int index, JsonSerializerOptions options)
+        {
+            NestedPageRequest request = state.Request;
+            string field = request.Connection[0].Name;
+            if (!document.TryGetElementByPath(new[] { "data", ExecutionBuilder.GetNestedAlias(index) }, out JsonElement result)
+                || result.ValueKind != JsonValueKind.Object)
+                throw new XurrentExecutionException($"The pagination owner for '{field}' was missing from the response.");
+
+            if (request.AnchorId is string id && (!result.TryGetProperty("id", out JsonElement returnedId) || !returnedId.ValueEquals(id)))
+                throw new XurrentExecutionException($"The pagination response for '{field}' did not match its owner.");
+
+            foreach ((ExecutionNode node, bool _) in request.Path)
+            {
+                if (!result.TryGetProperty(node.Name, out JsonElement child) || child.ValueKind != JsonValueKind.Object)
+                    throw new XurrentExecutionException($"The pagination response path for '{field}' was missing '{node.Name}'.");
+
+                result = child;
+            }
+
+            if (!result.TryGetProperty(field, out JsonElement connection) || connection.ValueKind != JsonValueKind.Object
+                || !connection.TryGetProperty("pageInfo", out JsonElement pageInfo) || pageInfo.ValueKind != JsonValueKind.Object
+                || JsonSerializer.Deserialize(connection, state.Destination.GetType(), options) is not IPagedResponse page)
+                throw new XurrentExecutionException($"The pagination response for '{field}' did not contain a complete page.");
+
+            return page;
+        }
+
 
         /// <summary>
         /// Executes a GraphQL mutation and returns the result as an instance of <typeparamref name="TOutEntity"/>.
